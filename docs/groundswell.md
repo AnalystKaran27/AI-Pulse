@@ -78,6 +78,8 @@ GitHub starts scheduled jobs when it has room, which can be hours late. So the a
 3. New headlines appear at once. Then `/brief` has them read with the same instructions (`collector/prompt.txt`). The
    answers are kept, so the collector does not spend the free allowance on them again.
 
+Five outlets refuse requests from Cloudflare (`job_only` in `sources.json`), so only the scheduled job reads those.
+
 What a browser found is stored in that browser until a later edition includes it. Only signed-in visitors can use these
 addresses. After each release the job prints how many sources the site can read by itself.
 

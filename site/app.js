@@ -109,7 +109,7 @@ function heat(){const g=focus?null:group(live());G.polygonCapColor(f=>{if(focus)
 const mix=(h,a)=>{const p=i=>parseInt(h.substr(i,2),16),b=[18,35,61];return'rgb('+[1,3,5].map((i,j)=>Math.round(p(i)*a+b[j]*(1-a))).join()+')'};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'just now':m<60?m+' min ago':m<1440?num(Math.round(m/60),'hour')+' ago':num(Math.round(m/1440),'day')+' ago'};
 const checked=()=>Math.max(CHECKED,Date.parse(DATA.at)),late=()=>Date.now()-checked()>40*6e4;
-const say=t=>$('say').innerHTML=t||(focus?`<b>${esc(focus.h)}</b>`:cur===SNAPT?`<b id="hms">${hms()}</b>${checking?`<span class="swp"><s><i style="width:${checking.done/checking.total*100}%"></i></s>Checking ${checking.total} sources, ${checking.done} done</span>`:`<span class="${late()?'late':'ok'}"><i></i><em>Newest headline ${ago(W[0].t)}, checked </em><em>Checked </em>${ago(checked())}<button data-check="1">Check now</button></span>`}`:`<b>${stamp(cur)}</b><span>Looking back</span>`);
+const say=t=>$('say').innerHTML=t||(focus?`<b>${esc(focus.h)}</b>`:cur===SNAPT?`<b id="hms">${hms()}</b>${checking?`<span class="swp"><s><i style="width:${checking.done/checking.total*100}%"></i></s>${checking.done?`Checking ${checking.total} sources, ${checking.done} done`:'Checking the sources'}</span>`:`<span class="${late()?'late':'ok'}"><i></i><em>Newest headline ${ago(W[0].t)}, checked </em><em>Checked </em>${ago(checked())}<button data-check="1">Check now</button></span>`}`:`<b>${stamp(cur)}</b><span>Looking back</span>`);
 const hms=()=>new Date().toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit',second:'2-digit'});
 function paint(){left();right();lens();bars();pins();say();keepView();shorten()}
 const seat=(k,v)=>document.querySelector(`#today [data-${k}="${v}"]`)?.focus({preventScroll:true});
@@ -198,7 +198,7 @@ const STOPS=[
  [null,'Welcome to Groundswell','AI news from the whole world, in plain words. Here is how it works, in under a minute.'],
  ['#left','The picture','One sentence on what is going on, then the six stories that matter most. Tap one to read it in short, with why it matters.'],
  ['#mid','Where it is happening','Each number on the globe is one of those stories. Drag to turn it, or tap a country to see its news.'],
- ['#say','Always current','Opening the app checks all its sources straight away, and again every five minutes. Check now does it on the spot.'],
+ ['#say','Always current','Opening the app checks the sources straight away, and again every five minutes. Check now does it on the spot.'],
  ['#lens','One topic at a time','Pick security, governments, models or money, and the whole screen follows.'],
  ['#right','Every country','See who is in the news, or switch to who is reporting it.'],
  ['#nav','Go deeper','Community maps what people are talking about. Coverage compares how countries tell the same story. Home is always one tap away.'],

@@ -13,7 +13,7 @@ breaking. Every headline comes in English, with a short brief and a safe link to
   companies, governments and independent testers.
 - **Surfaces what's new** since your last visit as a short briefing: the biggest stories one card at a
   time, with the globe flying to each. It plays by itself, or at your own pace.
-- **Catches up by itself.** Opening the app reads every source straight away and again every five minutes, so it is
+- **Catches up by itself.** Opening the app reads 73 of the 78 sources straight away and again every five minutes, so it is
   current even when the scheduled job is late. Check now does it on the spot.
 - **Maps the conversation**: every subject is a sun, with the threads and posts about it in orbit.
 - **Shows you around** with a short tour on the first visit.
