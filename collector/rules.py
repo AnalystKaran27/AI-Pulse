@@ -47,6 +47,14 @@ def about_ai(title):
     return bool(ABOUT_AI.search(title)) and not NOT_NEWS.search(title)
 
 
+# Unmistakable words only: one of these in a description means the story may be about AI even if its headline does not say so.
+STRONG = re.compile(r"\b(artificial intelligence|A\.?I\.?|OpenAI|ChatGPT|Anthropic|DeepSeek|xAI|chatbots?|deepfakes?|LLMs?|Nvidia|Sam Altman|inteligencia artificial|inteligência artificial|Künstliche Intelligenz|KI)\b")
+
+
+def maybe_ai(title, about):
+    return len(STRONG.findall(about[:400])) >= 1 and not NOT_NEWS.search(title)
+
+
 def topic(title):
     totals = {t: sum(w * len(set(m.group(0).lower() for m in p.finditer(title))) for w, p in rules) for t, rules in _RULES.items()}
     best = max(totals, key=totals.get)

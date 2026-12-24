@@ -7,9 +7,9 @@ plain word rules in rules.py stand in and the headline appears without a brief.
 import concurrent.futures, json, re, urllib.request
 
 MODEL = "@cf/google/gemma-4-26b-a4b-it"   # chosen by comparing three free models on 64 real headlines
-BATCH, CALLS, WORKERS = 8, 16, 4   # headlines per question, questions per run, questions at once
+BATCH, CALLS, WORKERS = 7, 26, 4   # headlines per question, questions per run, questions at once
 TRIES = 4                          # after this many failed attempts a headline is left as it is
-VERSION = 1                        # raise this to have every headline read again
+VERSION = 2                        # raise this to have every headline read again
 WHY = {"off": "Not really about AI", "promo": "Promotion", "opinion": "Opinion, nothing new reported", "light": "Light or seasonal", "roundup": "Round-up or look back", "howto": "Tips or how-to", "minor": "Too minor"}
 TOPICS = ("cyber", "policy", "models", "compute", "research", "tools", "adoption", "money")
 LANG = {"de": "German", "es": "Spanish", "pt": "Portuguese", "sv": "Swedish"}
@@ -21,31 +21,34 @@ For each item decide:
 "v": "keep" if it reports something new that matters for understanding AI: models, companies, laws, safety, security, chips, money, or how people really use AI. Otherwise one of:
  "off" AI is only mentioned in passing or is not the subject
  "promo" advertising, or an outlet or company praising itself
- "opinion" a column, editorial or essay arguing the writer's own view. A report of what a leader, company or official said or did is news, not opinion
+ "opinion" a column, editorial or essay arguing the writer's own view. When the headline names a person or organisation that said, warned, asked for or criticised something, that is news, not opinion
  "light" seasonal, celebrity, quirky or lifestyle piece with no wider meaning
  "roundup" list, digest, year in review, predictions, or a general explainer
  "howto" tips, tutorials, product try-outs
- "minor" routine item of interest to very few people
+ "minor" routine item of interest to very few people. Never use this for governments or well-known AI companies
  When unsure about a real news report, keep it.
 "k": the topic, by what the news is mainly about:
  "cyber" hacking, scams, deepfakes, software flaws
  "policy" laws, courts, governments, export rules, official agencies, geopolitics
- "models" a new or changed AI model, its release, price, access or test scores
+ "models" a new or changed AI model, its release, price, access or test scores. Not company deals, and not what a model discovered
  "compute" chips, data centres, electricity, chip makers' products
- "research" AI safety, AI behaving badly, scientific findings, evaluations
+ "research" AI safety, AI behaving badly, scientific or mathematical findings made with AI, evaluations
  "tools" apps, assistants, gadgets and features people can use
  "adoption" jobs, schools, health care, culture, companies putting AI to work, staff and offices
- "money" funding, shares, credit ratings, takeovers, profits, investment, executives' standing with investors
+ "money" funding, shares, credit ratings, mergers and takeovers, profits, investment, executives' standing with investors
 "e": for an item marked as another language, its headline translated into natural English, with every word translated and names of institutions in their usual English form (US-Parlament is the US Congress). For an English item, "".
-"b": one or two short sentences, at most 32 words, telling the reader what happened and who is involved, in your own words and in English. Use only facts in the headline and description. Add nothing, guess nothing, give no opinion. Do not repeat the headline. Avoid jargon. If there is no description, or it adds nothing to the headline, use "".
+"b": two short sentences, at most 45 words, telling the reader what happened, who is involved and the most telling detail, in your own words and in English. Use only facts in the headline and description. Add nothing, guess nothing, give no opinion. Do not repeat the headline. Avoid jargon. If there is no description, or it adds nothing to the headline, use "".
+"m": why it matters: one plain sentence, at most 24 words, on the direct consequence for people, companies or the direction of AI. It must follow from the item itself. No hype, no "highlights" or "underscores", no predictions stated as fact. If nothing honest can be said, use "".
+"p": where the news takes place or whom it concerns most, as a two-letter country code (US, CA, GB, CN, IN, EU for the European Union). For a company's own news, the company's home country. This is about the news, not about the outlet. If no single place, use "".
+"i": how big the news is for someone following AI: 5 changes the field or makes world news, 4 major, 3 solid, 2 small, 1 trivial. Be strict: most items are 2 or 3.
 
-Answer with a JSON array only, one object per item, in order: [{"n":1,"v":"keep","k":"policy","e":"","b":"..."}]"""
+Answer with a JSON array only, one object per item, in order: [{"n":1,"v":"keep","k":"policy","e":"","b":"...","m":"...","p":"US","i":3}]"""
 
 
 def question(items):
     rows = []
     for n, (w, blurb) in enumerate(items, 1):
-        rows.append(f"{n}. Headline: {w['h']}\n   Outlet: {w['o']}{', in ' + LANG.get(w['l'], w['l']) if w.get('l') else ''}\n   Description: {blurb[:450] or '(none)'}")
+        rows.append(f"{n}. Headline: {w['h']}\n   Outlet: {w['o']}{', in ' + LANG.get(w['l'], w['l']) if w.get('l') else ''}\n   Description: {blurb[:700] or '(none)'}")
     return [{"role": "system", "content": PROMPT}, {"role": "user", "content": "\n".join(rows)}]
 
 
@@ -72,7 +75,9 @@ _numbers = lambda s: {re.sub(r"[.,\s]", "", x) for x in re.findall(r"\d[\d.,]*\d
 
 
 def tidy(s, limit):
-    s = " ".join(re.sub(r"https?://\S+|[<>*_`#]", "", str(s or "")).split()).strip(' "“”')
+    s = " ".join(re.sub(r"https?://\S+|[<>*_`#]", "", str(s or "")).split())
+    if s[:1] in '"“' and s[-1:] in '"”' and not re.search(r'["“”]', s[1:-1]):
+        s = s[1:-1]
     return s if 0 < len(s) <= limit else ""
 
 
@@ -88,6 +93,10 @@ def same(e, h):
     return len(a) > 2 and len(a & b) >= len(a) * 0.7
 
 
+# Sentences that sound like a reason but say nothing.
+HOLLOW = re.compile(r"\b(?:highlights?|underscores?|underlines|showcases?|demonstrates the|signals? the (?:growing|increasing)|game.chang|revolutioni|raises (?:important )?questions)\b", re.I)
+
+
 def copied(new, source, run=11):
     a, b = re.findall(r"\w+", new.lower()), " " + " ".join(re.findall(r"\w+", source.lower())) + " "
     return any(" " + " ".join(a[i:i + run]) + " " in b for i in range(len(a) - run + 1))
@@ -98,13 +107,20 @@ def settle(w, blurb, r):
     if r.get("v") != "keep" and r.get("v") not in WHY or r.get("k") not in TOPICS:
         return None
     source, out = w["h"] + " " + blurb, {"v": r["v"], "k": r["k"]}
-    e, b = tidy(r.get("e"), 260), tidy(r.get("b"), 300)
+    e, b = tidy(r.get("e"), 260), tidy(r.get("b"), 420)
     if w.get("l"):
         if not e or not sound(e, source) or same(e, w["h"]):
             return None
         out["e"] = e
     if b and blurb and sound(b, source) and not copied(b, blurb):
         out["b"] = b
+    m, p, i = tidy(r.get("m"), 260), str(r.get("p") or "").upper(), r.get("i")
+    if m and out["v"] == "keep" and sound(m, source) and not HOLLOW.search(m):
+        out["m"] = m
+    if re.fullmatch(r"[A-Z]{2}", p):
+        out["p"] = "GB" if p == "UK" else p
+    if i in (1, 2, 3, 4, 5):
+        out["i"] = i
     return out
 
 
@@ -140,10 +156,22 @@ def asker(url, key):
     return ask
 
 
-KEPT = ("v", "k", "e", "b", "r", "n")
+KEPT = ("v", "k", "e", "b", "m", "p", "i", "r", "n", "j", "q")
 
 
-def sort_out(wire, blurbs, previous, ask):
+def rescue(wire, groups):
+    """Two things outrank the model: an organisation's own announcement, and a story that three outlets chose to carry."""
+    for w in wire:
+        if w.get("own") and w.get("v") in ("promo", "minor", "opinion"):
+            w["v"] = "keep"
+    for g in groups:
+        if len({wire[k]["o"] for k in g}) >= 3:
+            for k in g:
+                if wire[k].get("v") in WHY:
+                    wire[k]["v"] = "keep"
+
+
+def sort_out(wire, blurbs, previous, ask, group):
     """Adds what earlier editions already learned, reads what is new, and splits the list into shown and left out."""
     known = {w.get("u"): {k: w[k] for k in KEPT if k in w} for w in previous.get("wire", []) + previous.get("left", []) if w.get("r") == VERSION or w.get("n")}
     todo = []
@@ -169,4 +197,5 @@ def sort_out(wire, blurbs, previous, ask):
     for w in wire:
         if not w.get("n"):
             w.pop("n", None)
+    rescue(wire, group(wire))
     return [w for w in wire if w.get("v") not in WHY], [w for w in wire if w.get("v") in WHY], note
