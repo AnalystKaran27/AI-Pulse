@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Groundswell</title>
+<meta name="description" content="AI news from around the world, live on a 3D globe, with graded sources and safe links.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04060c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://huggingface.co https://hn.algolia.com wss://*.bsky.network; frame-src https://www.tradingview-widget.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="logo" href="#today"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M1 24h32M6 24a11 11 0 0 1 22 0M11 24a6 6 0 0 1 12 0M1.500 19a16 16 0 0 1 31 0"/></svg>Groundswell</a>
+<nav id="nav" aria-label="Main"></nav>
+<button id="find" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="6"/><path d="m13 13 5 5"/></svg><span>Search</span><kbd>/</kbd></button><button id="go">Surface what’s new</button></header>
+<div class="tape" id="tape"></div>
+<main id="main" tabindex="-1">
+<section id="today"><h1 class="vh">AI news overview</h1>
+<div class="stage"><section id="left" class="side" aria-label="Headlines"></section>
+<div id="mid"><canvas id="stars" aria-hidden="true"></canvas><div id="globe"></div><p id="say" aria-live="off"></p>
+<div class="zoom"><button data-zoom=".75" aria-label="Zoom in">+</button><button data-zoom="1.33" aria-label="Zoom out">−</button></div>
+<div id="time"><button id="play" class="btn">Replay 24 hours</button><div><div id="bars" aria-hidden="true"></div><input id="cur" type="range" min="0" max="96" step="0.5" value="96" aria-label="Move through the last four days"><p id="ticks" aria-hidden="true"></p></div></div></div>
+<section id="right" class="side" aria-label="Countries"></section></div>
+<div class="lens" id="lens" role="group" aria-label="Choose a topic"></div>
+<div class="wrap" id="below"></div></section>
+<div id="page" class="wrap" hidden></div></main>
+<div class="tape low" id="tape2"></div><button id="fresh" hidden></button>
+<footer><p>Headlines, links and times come from each publisher’s own public feed. Explained stories were written on December 24, 2026 from the listed sources, sometimes from a summary or search extract, so read the original before relying on one.</p><p><a href="#sources">Sources and link safety</a><a href="#storylines">Storylines</a><a href="#discussion">The arguments</a><a href="#coverage">Coverage</a><a href="#world">Every country</a></p><p>No account and no tracking. Your saved list stays in this browser. The share-price panel comes from TradingView, and the live counts from Bluesky, so those two see your visit. Country data: mledoze/countries (ODbL). Map: Natural Earth.</p></footer>
+<dialog id="box" aria-label="Search"><input id="q" type="search" placeholder="Try Canada, Nvidia, deepfake" aria-label="Search stories, countries, companies" autocomplete="off"><div id="hits"></div></dialog>
+<script src="stories.js"></script><script src="places.js"></script><script src="world.js"></script><script src="globe.js"></script><script src="live.js"></script><script src="app.js"></script></body></html>

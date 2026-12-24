@@ -1,0 +1,63 @@
+name: Publish Groundswell
+
+# Reads every news source and puts a fresh edition of the site online.
+# GitHub starts these runs when it has room, so some arrive later than five minutes apart.
+on:
+  schedule:
+    - cron: "2-59/5 * * * *"
+  push:
+    branches: [main]
+    paths: ["site/**", "collector/**", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Is GitHub Pages switched on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null); then
+            echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not published. Switch on Pages first: Settings, Pages, Source, GitHub Actions."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.pages.outputs.url
+        with:
+          persist-credentials: false
+      - name: Check the safety rules
+        if: steps.pages.outputs.url
+        run: python3 collector/test_collector.py
+      - name: Read the news
+        id: news
+        if: steps.pages.outputs.url
+        continue-on-error: true # the last good edition stays online
+        env:
+          SITE: ${{ steps.pages.outputs.url }}
+        run: python3 collector/collect.py --previous "$SITE/data/live.json"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: steps.news.outcome == 'success'
+        with:
+          path: site
+          retention-days: 1
+      - id: deploy
+        if: steps.news.outcome == 'success'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

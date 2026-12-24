@@ -1,71 +1,60 @@
-# AI Pulse
+# Groundswell
 
-**Catch up on AI in about five minutes a day.** Open the app, press one button, and get five
-stories worth knowing about, in plain English. It's free and runs on your own computer.
+**AI news from around the world, live, in plain language.** A dark 3D globe shows where stories are
+breaking. Every headline opens at the publisher, and every source is graded.
 
-![AI Pulse showing a daily brief beside the Catch me up button](docs/brief.png)
+![The Groundswell overview, with a globe, headlines and countries](docs/groundswell.png)
 
-> **Early version.** For now AI Pulse shows **invented sample stories**, so you can try how it
-> feels. Real news sources come next.
+## What it does
 
-## Get started
+- **Reads 76 sources** in 35 countries about every five minutes: newspapers, broadcasters, AI
+  companies, governments and independent testers.
+- **Surfaces what's new** since your last visit, played back on the globe in the order it happened.
+- **Compares coverage** of the same story from different countries.
+- **Follows the community**: busy threads from the OpenAI, Hugging Face, Google and Nvidia forums,
+  Hacker News, and the open models people are downloading, with a guide to which ones your computer
+  can run.
+- **The swell**: a live chart of how much people are talking about each AI company this minute.
 
-1. On this page, click the green **Code** button, then **Download ZIP**.
-2. Unzip it. On Windows, right-click the ZIP and choose **Extract All**.
-3. Open the **launchers** folder and double-click:
-   - **start.command** on a Mac
-   - **start.bat** on Windows
+It costs nothing to run. There are no accounts, no tracking and no AI model behind it.
 
-AI Pulse opens in your web browser. Keep the small text window open while you use it, and close
-that window when you're done.
+## Put it online
 
-The first start needs an internet connection and about 200 MB of space, and can take a few
-minutes. Later starts are quick.
+1. In this repository, open **Settings → Pages**. Under **Source**, choose **GitHub Actions**.
+2. Open **Actions → Publish Groundswell → Run workflow**.
 
-### If your computer shows a warning
+The site then refreshes by itself. GitHub sometimes starts a refresh late, and the site says so when
+that happens. If nobody changes this repository for 60 days, GitHub pauses the refresh and emails
+you a button to switch it back on.
 
-AI Pulse is new and isn't registered with Apple or Microsoft, so you may be asked to confirm the
-first time.
+## How links are kept safe
 
-- **Mac:** close the message, open **System Settings → Privacy & Security**, scroll down and click
-  **Open Anyway**.
-- **Windows:** click **More info**, then **Run anyway**.
+A link reaches the page only if it is encrypted, sits on that publisher's own website, and has no
+disguised letters, hidden login or odd port. Tracking codes are removed. The rules are in
+[`collector/collect.py`](collector/collect.py) and are tested before every update.
 
-### Removing it
+Only a headline, its link, its time and its outlet are kept, never the article.
 
-Delete the AI Pulse folder. Everything it downloaded or saved is inside.
+## Change the sources
 
-## Your privacy
-
-AI Pulse has no account and no tracking. What it saves stays in the `data` folder on your
-computer.
+Each source is one line in [`collector/sources.json`](collector/sources.json). `trust` (out of 25)
+is a judgement, and the other parts of a grade are measured. Before adding a source, check that its
+terms allow its feed to be used this way.
 
 ## For developers
 
-Python 3.12, FastAPI and SQLite behind a React, TypeScript and Tailwind interface. You need
-[uv](https://docs.astral.sh/uv/) and Node.js 22 or newer.
+Plain HTML, CSS and JavaScript in `site/`, and Python with no extra packages in `collector/`.
 
 ```bash
-cd backend && uv run python -m app
+python3 collector/collect.py
 ```
-
-For live reload while editing the interface, keep that running and start Vite in a second terminal:
 
 ```bash
-cd frontend && npm install && npm run dev
+python3 -m http.server -d site 8000
 ```
-
-Run the tests:
 
 ```bash
-cd backend && uv run pytest
+python3 collector/test_collector.py
 ```
 
-`frontend/dist` is committed so that people can run the app without Node.js. After changing the
-interface, run `npm run build` in `frontend` and commit the result. CI checks that it matches.
-
-See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
-
-## Licence
-
-[MIT](LICENSE). Included packages are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[How it works](docs/groundswell.md) · [The first version](docs/first-version.md)
