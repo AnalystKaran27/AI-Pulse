@@ -2,7 +2,7 @@
 
 ```text
 publishers' feeds ─┐
-forums, model pages ┼→ collector/collect.py → site/data/live.json → GitHub Pages → browser
+forums, model pages ┼→ collector/collect.py → Cloudflare (locked) → browser
 last edition ───────┘        (about every 5 minutes)
 
 Bluesky, Hugging Face, Hacker News ────────────────────────────────→ browser (seconds to a minute)
@@ -16,6 +16,9 @@ Bluesky, Hugging Face, Hacker News ───────────────
   and counts. Crude titles and unfiltered models are left out.
 - **Browser.** `app.js` looks for a new edition every minute. `live.js` counts Bluesky posts without
   keeping them, only while the chart is on screen.
+- **Front door.** `hosting/worker.js` checks the password before serving any file, and stays shut if
+  none is set. `hosting/test.sh` tries to get past it. The collector delivers news with a separate key
+  worked out from the password, which opens nothing else.
 - **Locked down.** The page's security policy lets it run only its own code. TradingView's price
   panel sits in a separate frame that cannot touch the page.
 

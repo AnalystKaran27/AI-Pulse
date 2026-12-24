@@ -1,63 +1,73 @@
-name: Publish Groundswell
+name: Update Groundswell
 
-# Reads every news source and puts a fresh edition of the site online.
+# Reads the news and delivers it to the private site on Cloudflare.
 # GitHub starts these runs when it has room, so some arrive later than five minutes apart.
 on:
   schedule:
     - cron: "2-59/5 * * * *"
   push:
     branches: [main]
-    paths: ["site/**", "collector/**", ".github/workflows/publish.yml"]
+    paths: ["site/**", "collector/**", "hosting/**", ".github/workflows/publish.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish
+  group: update
   cancel-in-progress: false
 
 jobs:
-  publish:
+  update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Is GitHub Pages switched on?
-        id: pages
+      - name: Are the two secrets set?
+        id: ready
         env:
-          GH_TOKEN: ${{ github.token }}
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: |
-          if url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null); then
-            echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+          if [ -z "$TOKEN" ] || [ -z "$PASSWORD" ]; then
+            echo "::notice::Not set up yet. Add CLOUDFLARE_API_TOKEN and SITE_PASSWORD under Settings, Secrets and variables, Actions."
+          elif [ "${#PASSWORD}" -lt 12 ]; then
+            echo "::error::SITE_PASSWORD needs at least 12 characters."
+            exit 1
           else
-            echo "::notice::Not published. Switch on Pages first: Settings, Pages, Source, GitHub Actions."
+            echo "yes=1" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.pages.outputs.url
+        if: steps.ready.outputs.yes
         with:
           persist-credentials: false
-      - name: Check the safety rules
-        if: steps.pages.outputs.url
+      - name: Check the link safety rules
+        if: steps.ready.outputs.yes
         run: python3 collector/test_collector.py
-      - name: Read the news
-        id: news
-        if: steps.pages.outputs.url
-        continue-on-error: true # the last good edition stays online
-        env:
-          SITE: ${{ steps.pages.outputs.url }}
-        run: python3 collector/collect.py --previous "$SITE/data/live.json"
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        if: steps.news.outcome == 'success'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.ready.outputs.yes && github.event_name != 'schedule'
         with:
-          path: site
-          retention-days: 1
-      - id: deploy
-        if: steps.news.outcome == 'success'
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+          node-version: 22
+      - name: Install the site and its lock
+        if: steps.ready.outputs.yes && github.event_name != 'schedule'
+        working-directory: hosting
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          umask 077
+          python3 -c 'import json, os; json.dump({"SITE_PASSWORD": os.environ["SITE_PASSWORD"]}, open(os.environ["RUNNER_TEMP"] + "/lock.json", "w"))'
+          # The address goes to a private log file, not to this public one.
+          if npx wrangler deploy --secrets-file "$RUNNER_TEMP/lock.json" > "$RUNNER_TEMP/deploy.log" 2>&1; then
+            echo "Installed. Open it from the Cloudflare dashboard: Workers & Pages, groundswell, Visit."
+          else
+            grep -iE "error|code:" "$RUNNER_TEMP/deploy.log" | sed -E 's#[a-z0-9.-]+\.workers\.dev#(address hidden)#g; s#[0-9a-f]{32}#(id hidden)#g'
+            exit 1
+          fi
+      - name: Read the news and deliver it
+        if: steps.ready.outputs.yes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: python3 collector/publish.py

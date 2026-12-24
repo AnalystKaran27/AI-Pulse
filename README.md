@@ -16,14 +16,25 @@ breaking. Every headline opens at the publisher, and every source is graded.
   can run.
 - **The swell**: a live chart of how much people are talking about each AI company this minute.
 
-It costs nothing to run. There are no accounts, no tracking and no AI model behind it.
+It costs nothing to run. There is no tracking and no AI model behind it.
 
-## Put it online
+## Put it online, privately
 
-1. In this repository, open **Settings → Pages**. Under **Source**, choose **GitHub Actions**.
-2. Open **Actions → Publish Groundswell → Run workflow**.
+The site runs on Cloudflare's free plan behind a password. Without the password, it shows nothing.
 
-The site then refreshes by itself. GitHub sometimes starts a refresh late, and the site says so when
+1. Make a free [Cloudflare](https://dash.cloudflare.com/sign-up) account and open **Workers & Pages**
+   once.
+2. Under **My Profile → API Tokens → Create Token**, use the **Edit Cloudflare Workers** template.
+   Choose your own account, and all zones.
+3. In this repository, open **Settings → Secrets and variables → Actions** and add two secrets:
+   - `CLOUDFLARE_API_TOKEN`: the token from step 2
+   - `SITE_PASSWORD`: a password of your own, at least 12 characters
+4. Open **Actions → Update Groundswell → Run workflow**. Then open the site from Cloudflare:
+   **Workers & Pages → groundswell → Visit**.
+
+To lock everyone out, change `SITE_PASSWORD` and run the workflow again.
+
+The news then refreshes by itself. GitHub sometimes starts a refresh late, and the site says so when
 that happens. If nobody changes this repository for 60 days, GitHub pauses the refresh and emails
 you a button to switch it back on.
 
@@ -43,7 +54,8 @@ terms allow its feed to be used this way.
 
 ## For developers
 
-Plain HTML, CSS and JavaScript in `site/`, and Python with no extra packages in `collector/`.
+Plain HTML, CSS and JavaScript in `site/`, Python with no extra packages in `collector/`, and the
+password lock in `hosting/`.
 
 ```bash
 python3 collector/collect.py

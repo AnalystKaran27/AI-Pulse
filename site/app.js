@@ -5,7 +5,7 @@ const REGIONS=['North America','Latin America and Caribbean','Europe','Africa','
 // ---- The live edition: data/live.json, rebuilt every few minutes by the collector ----
 const LANGN={de:'German',es:'Spanish',pt:'Portuguese',sv:'Swedish'},LAG={med:8,fast:71,n:21,mins:14};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),okUrl=u=>typeof u==='string'&&/^https:\/\/[a-z0-9.-]+\//.test(u)&&!/[\s"'<>\\]/.test(u);
-const read=async()=>{const r=await fetch('data/live.json?t='+Math.floor(Date.now()/3e4),{cache:'no-cache'});if(!r.ok)throw Error(r.status);const d=await r.json();if(!d.wire?.length||!d.outlets?.length)throw Error('empty');return d};
+const read=async()=>{const r=await fetch('data/live.json?t='+Math.floor(Date.now()/3e4),{cache:'no-cache'});if(r.status===401){location.reload();await new Promise(()=>{})}if(!r.ok)throw Error(r.status);const d=await r.json();if(!d.wire?.length||!d.outlets?.length)throw Error('empty');return d};
 let DATA;try{DATA=await read()}catch(e){$('main').innerHTML='<div class="wrap"><h1>The news could not be loaded</h1><p class="gist">Check your connection, then try again.</p><p><a class="btn" href="">Try again</a></p></div>';document.body.classList.add('ready');return}
 const S=STORIES,by=Object.fromEntries(S.map(s=>[s.id,s])),lineOf=Object.fromEntries(LINES.flatMap(l=>l.s.map(i=>[i,l])));
 let SNAPT=Date.now(),W,GEN,OUT,OFFC,GRADE,OUTLETS,HOSTS,COMM,AUTO=[],lastOK=Date.now();
