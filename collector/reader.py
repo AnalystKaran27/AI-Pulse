@@ -4,7 +4,7 @@ A free AI model does the reading, working only from the headline and the short d
 puts in its own feed. The description is used here and then thrown away. If the model is unavailable, the
 plain word rules in rules.py stand in and the headline appears without a brief.
 """
-import concurrent.futures, json, re, urllib.request
+import concurrent.futures, json, re, urllib.error, urllib.request
 
 MODEL = "@cf/google/gemma-4-26b-a4b-it"   # chosen by comparing three free models on 64 real headlines
 BATCH, CALLS, WORKERS = 7, 26, 4   # headlines per question, questions per run, questions at once
@@ -132,7 +132,7 @@ def read(todo, ask):
         try:
             rows = rows_of(text_of(ask(question(batch))))
         except Exception as e:
-            return type(e).__name__ + (f" {e.code}" if hasattr(e, "code") else "")
+            return type(e).__name__ + (f" {e.code} {e.msg}" if hasattr(e, "code") else "")
         for n, (w, blurb) in enumerate(batch, 1):
             r = settle(w, blurb, rows[n]) if n in rows else None
             if r:
@@ -151,8 +151,13 @@ def asker(url, key):
     def ask(messages):
         body = {"model": MODEL, "messages": messages, "extra": {"chat_template_kwargs": {"enable_thinking": False}}}
         head = {"Authorization": "Bearer " + key, "User-Agent": "Groundswell/1.0", "Content-Type": "application/json"}
-        with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=head), timeout=75) as r:
-            return json.loads(r.read(2_000_000))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, data=json.dumps(body).encode(), headers=head), timeout=75) as r:
+                return json.loads(r.read(2_000_000))
+        except urllib.error.HTTPError as e:  # say plainly when it is only the free allowance; never log the raw reply
+            why = e.read(500).decode("utf-8", "replace").lower()
+            e.msg = "free daily allowance used up" if "neurons" in why or "daily free" in why else "too busy" if "capacity" in why else "refused"
+            raise
     return ask
 
 
