@@ -1,13 +1,13 @@
 import concurrent.futures as cf, datetime as dt, json, os, re, sys, time, urllib.request, urllib.error
 import collect as c, reader, rules
-TOK=os.environ["CLOUDFLARE_API_TOKEN"]; api="https://api.cloudflare.com/client/v4/accounts"
+import hashlib,hmac,publish
+site=publish.site_address(os.environ["CLOUDFLARE_API_TOKEN"]); TOK=hmac.new(os.environ["SITE_PASSWORD"].encode(),b"collector",hashlib.sha256).hexdigest()
 def call(u,b=None):
     q=urllib.request.Request(u,data=json.dumps(b).encode() if b else None,headers={"Authorization":"Bearer "+TOK,"Content-Type":"application/json","User-Agent":"Groundswell/1.0"})
     try:
         with urllib.request.urlopen(q,timeout=120) as r: return json.loads(r.read())
     except urllib.error.HTTPError as e:
         print("HTTP",e.code,re.sub(r"[0-9a-f]{32}","(id)",e.read().decode()[:300])); raise
-acc=call(api)["result"][0]["id"]
 now=dt.datetime.now(c.UTC)
 S=[s for s in json.load(open(c.ROOT/"sources.json")) if s["status"]=="live"]
 with cf.ThreadPoolExecutor(20) as p: R=list(p.map(lambda s:c.read_source(s,now),S))
@@ -22,10 +22,10 @@ print(len(L),"in all, testing",len(pick))
 for m in sys.argv[1:]:
     use=[0,0]
     def ask(msgs):
-        b={"messages":msgs,"max_tokens":2600,"temperature":0.2}
-        if "gemma-4" in m or "glm" in m or "qwen3" in m: b["chat_template_kwargs"]={"enable_thinking":False}
-        if "gpt-oss" in m: b["reasoning_effort"]="low"
-        a=call(f"{api}/{acc}/ai/run/{m}",b); u=a["result"].get("usage") or {}; use[0]+=u.get("prompt_tokens",0); use[1]+=u.get("completion_tokens",0); return a
+        x={}
+        if "gemma-4" in m or "glm" in m: x["chat_template_kwargs"]={"enable_thinking":False}
+        if "gpt-oss" in m: x["reasoning_effort"]="low"
+        a=call(site+"/think",{"model":m,"messages":msgs,"extra":x}); u=a.get("usage") or {}; use[0]+=u.get("prompt_tokens",0); use[1]+=u.get("completion_tokens",0); return a
     t=time.time(); done,prob=reader.read(pick,ask)
     print(f"\n===== {m}  {time.time()-t:.0f}s, {len(done)} of {len(pick)} answered, tokens {use}, problems {prob}")
     for w,a in pick:

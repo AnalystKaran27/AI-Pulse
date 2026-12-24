@@ -14,4 +14,5 @@ jobs:
           persist-credentials: false
       - env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
         run: python3 collector/trial.py @cf/google/gemma-4-26b-a4b-it @cf/zai-org/glm-4.7-flash @cf/openai/gpt-oss-20b
