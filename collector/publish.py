@@ -23,7 +23,7 @@ def call(url, key, method="GET", body=None):
         return r.read()
 
 
-def patient(*args, tries=8, wait=5):
+def patient(*args, tries=8, wait=6):
     """A password change takes a moment to reach every Cloudflare server, so a refusal is retried."""
     for left in range(tries - 1, -1, -1):
         try:
@@ -71,7 +71,7 @@ def try_sources(site, password):
 
     def one(k):
         try:
-            return None if isinstance(json.loads(call(f"{site}/feed?n={k}", key)), list) else "odd answer"
+            return None if isinstance(json.loads(patient(f"{site}/feed?n={k}", key, "GET", None)), list) else "odd answer"
         except urllib.error.HTTPError as e:
             return f"{e.code} {e.read(80).decode('utf-8', 'replace')}"
         except Exception as e:
