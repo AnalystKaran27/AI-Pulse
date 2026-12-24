@@ -18,11 +18,21 @@ Bluesky, Hugging Face, Hacker News ───────────────
   did not give, copies a long run of the publisher's words, or is not translated. The model cannot drop
   an organisation's own announcement or a story three outlets carry. Raise `VERSION` to have everything
   read again.
+- **Stories.** `digest.py` asks the model whether similar headlines report the same event, joins those
+  that do, and sums up each shared story: what happened, why it matters, how the outlets differ and
+  what is unclear. It sets apart reports that do not belong and merges stories told twice. Every 40
+  minutes it writes "The picture", in which each point must lead to a story it came from. A picture older
+  than 8 hours is not shown.
+- **Hidden stories.** A headline without an AI word in it, but with one in its description, is held back
+  until the model confirms that it matters.
 - **Community.** `community.py` visits forums at most every 14 minutes and keeps only titles, links
-  and counts. Crude titles and unfiltered models are left out.
+  and counts. The model names the subjects several threads share, always with links to them, and puts
+  popular research papers into plain words. Crude titles and unfiltered models are left out.
 - **Browser.** `app.js` looks for a new edition every minute. `live.js` counts Bluesky posts without
-  keeping them, only while the chart is on screen.
-- **Front door.** `hosting/worker.js` checks the password before serving any file, and stays shut if
+  keeping them, only while the chart is on screen. It also fetches expert posts from Bluesky and related
+  Hacker News threads when you open them, and stores neither.
+- **Front door.** `hosting/door.js` is the sign-in page, in one file with nothing to load.
+  `hosting/worker.js` checks the password before serving any file, and stays shut if
   none is set. `hosting/test.sh` tries to get past it. The collector delivers news with a separate key
   worked out from the password, which opens only the news file and the reader.
 - **Locked down.** The page's security policy lets it run only its own code. TradingView's price
@@ -38,6 +48,7 @@ new headline joins an explained story only within a week of it.
 
 - Topic rules agree with hand labels about 9 times in 10 on the headlines they were tuned on, so
   expect somewhat less on new ones.
+- Anthropic's news page gives a date but no time, so its posts show the day only.
 - Times are the publishers' own. Feeds often carry a story several minutes after its stated time.
 - Briefs and translations come from a small AI model working from a headline and a sentence or two. They
   can be wrong, and the app says so. Without a description there is no brief.

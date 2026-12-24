@@ -5,9 +5,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#04060c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://huggingface.co https://hn.algolia.com wss://*.bsky.network; frame-src https://www.tradingview-widget.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://huggingface.co https://hn.algolia.com https://public.api.bsky.app wss://*.bsky.network; frame-src https://www.tradingview-widget.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
+<div id="boot" aria-hidden="true"><svg viewBox="0 0 34 26"><path d="M1 24h32"/><path d="M11 24a6 6 0 0 1 12 0"/><path d="M6 24a11 11 0 0 1 22 0"/><path d="M1.500 19a16 16 0 0 1 31 0"/></svg><b>Groundswell</b><i></i></div>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="logo" href="#today"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M1 24h32M6 24a11 11 0 0 1 22 0M11 24a6 6 0 0 1 12 0M1.500 19a16 16 0 0 1 31 0"/></svg>Groundswell</a>
 <nav id="nav" aria-label="Main"></nav>
@@ -25,7 +26,7 @@
 <div class="wrap" id="below"></div></section>
 <div id="page" class="wrap" hidden></div></main>
 <div class="tape low" id="tape2"></div><button id="fresh" hidden></button>
-<footer><p>Headlines, links and times come from each publisher’s own public feed. Translations and briefs are written by an AI model from that feed and can be wrong. Explained stories were written on December 24, 2026 from the listed sources, sometimes from a summary or search extract, so read the original before relying on one.</p><p><a href="#sources">Sources and link safety</a><a href="#storylines">Storylines</a><a href="#discussion">The arguments</a><a href="#coverage">Coverage</a><a href="#world">Every country</a><a href="#filtered">Left out</a></p><p>No tracking. Your saved list stays in this browser. The share-price panel comes from TradingView, and the live counts from Bluesky, so those two see your visit. Country data: mledoze/countries (ODbL). Map: Natural Earth.</p></footer>
+<footer><p>Headlines, links and times come from each publisher’s own public feed. Translations, briefs and summaries are written by an AI model from those feeds and can be wrong. Explained stories were written on December 24, 2026 from the listed sources, sometimes from a summary or search extract, so read the original before relying on one.</p><p><a href="#sources">Sources and link safety</a><a href="#storylines">Storylines</a><a href="#discussion">The arguments</a><a href="#coverage">Coverage</a><a href="#world">Every country</a><a href="#filtered">Left out</a></p><p>No tracking. Your saved list stays in this browser. The share-price panel comes from TradingView, the live counts and expert posts from Bluesky, and discussions from Hacker News, so those three see your visit. Country data: mledoze/countries (ODbL). Map: Natural Earth.</p></footer>
 <dialog id="peek" aria-label="Headline"></dialog>
 <dialog id="box" aria-label="Search"><input id="q" type="search" placeholder="Try Canada, Nvidia, deepfake" aria-label="Search stories, countries, companies" autocomplete="off"><div id="hits"></div></dialog>
 <script src="stories.js"></script><script src="places.js"></script><script src="world.js"></script><script src="globe.js"></script><script src="live.js"></script><script src="app.js"></script></body></html>

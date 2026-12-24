@@ -7,17 +7,21 @@ breaking. Every headline comes in English, with a short brief and a safe link to
 
 ## What it does
 
-- **Reads 76 sources** in 35 countries about every five minutes: newspapers, broadcasters, AI
+- **Gives you the picture first**: one sentence on what is going on in AI, the main developments behind
+  it, and where on the globe each is happening.
+- **Reads 78 sources** in 35 countries about every five minutes: newspapers, broadcasters, AI
   companies, governments and independent testers.
 - **Surfaces what's new** since your last visit as a short briefing: the biggest stories one card at a
   time, with the globe flying to each. It can read them aloud.
 - **Leaves out the noise**: promotion, opinion, round-ups and trivia. A "Left out" page shows what was
   dropped and why.
-- **Translates and briefs** each headline in a line or two.
-- **Compares coverage** of the same story from different countries.
-- **Follows the community**: busy threads from the OpenAI, Hugging Face, Google and Nvidia forums,
-  Hacker News, and the open models people are downloading, with a guide to which ones your computer
-  can run.
+- **Translates and briefs** each headline, says why it matters, and files it under the country it is
+  about, not only the one it was published in.
+- **Tells each story once**: reports of the same event are joined and summed up, with how the outlets
+  differ and what is still unclear.
+- **Follows the community**: what people are talking about across five forums, Hacker News and
+  independent writers; recent posts by AI researchers and reporters; new research in plain words; and the
+  open models people are downloading, with a guide to which ones your computer can run.
 - **The swell**: a live chart of how much people are talking about each AI company this minute.
 
 It costs nothing to run and does not track anyone. An open AI model (Google's Gemma) sorts, translates

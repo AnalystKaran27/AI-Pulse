@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
-import community, reader, rules
+import community, digest, reader, rules
 
 ROOT = Path(__file__).parent
 OUT = ROOT.parent / "site" / "data" / "live.json"
@@ -89,8 +89,23 @@ def parse_feed(body):
         if not link.startswith("http"):
             a = re.search(r"<link[^>]*rel=[\"']alternate[\"'][^>]*href=[\"']([^\"']+)", b) or re.search(r"<link[^>]*href=[\"']([^\"']+)", b)
             link = html.unescape(a[1]) if a else _tag(b, "guid")
-        about = plain(re.sub(r"^\s*\]\]>", "", _tag(b, "description", "summary", "media:description")), 500)
+        about = plain(re.sub(r"^\s*\]\]>", "", _tag(b, "description", "summary", "media:description")), 900)
         out.append((plain(_tag(b, "title")), link.strip(), parse_time(_tag(b, "pubDate", "published", "updated", "dc:date")), about))
+    return out
+
+
+def parse_newsroom(body):
+    """Anthropic has no feed. Its newsroom page lists a date, a link, a title and a summary for each post."""
+    out = []
+    for m in re.finditer(r"<time[^>]*>([A-Z][a-z]{2} \d{1,2}, \d{4})</time>((?:(?!<time).){0,1500})", body.decode("utf-8", "replace"), re.S):
+        a = re.search(r'href="(/(?:news/|research/)?[a-z0-9-]+)"[^>]*>\s*<h\d[^>]*>(.*?)</h\d>(?:\s*<p[^>]*>(.*?)</p>)?', m[2], re.S) or re.search(r'()<span[^>]*>(.*?)</span>()', m[2], re.S)
+        if a and not a[1]:  # in the list further down, the link wraps the whole row and comes before the date
+            before = re.findall(r'<a [^>]*href="(/(?:news|research)/[a-z0-9-]+)"', body.decode("utf-8", "replace")[max(0, m.start() - 600):m.start()])
+            if not before:
+                continue
+        when = dt.datetime.strptime(m[1], "%b %d, %Y").replace(hour=12, tzinfo=UTC)
+        if a:
+            out.append((plain(a[2]), "https://www.anthropic.com" + (a[1] or before[-1]), when, plain(a[3] or "", 900)))
     return out
 
 
@@ -128,7 +143,7 @@ def read_source(src, now):
         if attempt:
             time.sleep(2)
         try:
-            raw = parse_feed(fetch(src["feed"]))
+            raw = (parse_newsroom if src.get("day_only") else parse_feed)(fetch(src["feed"]))
         except urllib.error.HTTPError as e:
             return [], f"answered {e.code}"
         except Exception as e:
@@ -141,7 +156,9 @@ def read_source(src, now):
                 continue
             when += dt.timedelta(hours=src.get("shift_hours", 0))
             if when > now:  # a time in the future is never shown
-                continue
+                if not src.get("day_only") or when - now > dt.timedelta(hours=12):
+                    continue
+                when = now  # posted today, hour not given
             seen.add(title)
             out.append((title, link, when, about))
         if out:
@@ -202,6 +219,36 @@ def group_stories(items, threshold=0.34, hours=72):
     return [g for g in groups if len({items[k]["o"] for k in g}) >= 2]
 
 
+def join(items, groups):
+    """Adds the matches the reader made ("j" names another report of the same event) to the groups found by words."""
+    at, head = {w["u"]: k for k, w in enumerate(items)}, list(range(len(items)))
+
+    def root(k):
+        while head[k] != k:
+            k = head[k]
+        return k
+    for g in groups:
+        g = [k for k in g if not items[k].get("z")]  # "z": the reader found it does not belong
+        for k in g[1:]:
+            head[root(k)] = root(g[0])
+    for k, w in enumerate(items):
+        if w.get("j") in at and not w.get("z"):
+            head[root(k)] = root(at[w["j"]])
+    out = defaultdict(list)
+    for k in range(len(items)):
+        out[root(k)].append(k)
+    return [g for g in out.values() if len({items[k]["o"] for k in g}) >= 2]
+
+
+def sim_table(items):
+    """How alike two headlines are, by the rare words they share. Returns a function of two positions."""
+    W = [words((i.get("e") or i["h"])) for i in items]
+    df = Counter(w for s in W for w in s)
+    idf = {w: math.log(1 + (len(items) or 1) / c) for w, c in df.items()}
+    norm = [math.sqrt(sum(idf[w] ** 2 for w in s)) or 1 for s in W]
+    return lambda a, b: sum(idf[w] ** 2 for w in W[a] & W[b]) / (norm[a] * norm[b])
+
+
 # ---- Putting it together ----
 def iso(d):
     return d.strftime("%Y-%m-%dT%H:%MZ")
@@ -209,14 +256,17 @@ def iso(d):
 
 def build(sources, readings, previous, now, ask=None):
     cut = now - dt.timedelta(days=DAYS)
-    before = defaultdict(list)
+    before, soft = defaultdict(list), set()
+    passed = {u: t for u, t in (previous.get("passed") or {}).items() if (parse_time(t) or cut) > cut}
     known = {s["name"]: s for s in sources if s["status"] == "live"}
     for w in previous.get("wire", []) + previous.get("left", []):
         s = known.get(w.get("o"))
         d = parse_time(w.get("t", ""))
         # Checked again on the way in, so an old mistake cannot survive a tightened rule.
-        if s and d and cut < d <= now and safe_link(w.get("u", ""), s["hosts"]) and rules.about_ai(w["h"]):
+        if s and d and cut < d <= now and safe_link(w.get("u", ""), s["hosts"]) and (rules.about_ai(w["h"]) or w.get("s")):
             before[w["o"]].append((w["h"], w["u"], d, ""))
+            if w.get("s"):
+                soft.add((w["h"], w["u"]))
     past = {o["n"]: o for o in previous.get("outlets", [])}
     wire, blurbs, outlets, working = [], {}, [], 0
     for s in sources:
@@ -231,7 +281,7 @@ def build(sources, readings, previous, now, ask=None):
                 continue
             seen_u.add(link), seen_t.add(title)
             merged.append((title, link, when, about))
-        ai = [x for x in merged if cut < x[2] and rules.about_ai(x[0])]
+        ai = [x for x in merged if cut < x[2] and (rules.about_ai(x[0]) or (x[0], x[1]) in soft or ask and x[1] not in passed and (s.get("ai_only") or rules.maybe_ai(x[0], x[3])))]
         newest = items[0][2] if items else parse_time((past.get(s["name"]) or {}).get("new") or "")
         o["score"], o["g"], o["parts"] = grade(s, newest, len(ai), now)
         o["new"] = iso(newest) if newest else ""
@@ -243,6 +293,10 @@ def build(sources, readings, previous, now, ask=None):
         for title, link, when, about in ai:
             blurbs[link] = about
             w = {"c": s["country"], "o": s["name"], "h": title, "u": link, "t": iso(when), "k": rules.topic(title)}
+            if not rules.about_ai(title):
+                w["s"] = 1
+            if s.get("day_only"):
+                w["d"] = 1
             if s.get("first_hand"):
                 w["own"] = 1
             if s.get("lang"):
@@ -252,8 +306,22 @@ def build(sources, readings, previous, now, ask=None):
     wire, left, note = reader.sort_out(wire, blurbs, previous, ask, group_stories)
     if note:
         print("Reader:", note)
+    # A story found through its description, not its headline, is only shown once the reader has confirmed it.
+    for w in left:
+        if w.get("s"):
+            passed[w["u"]] = w["t"]
+    for w in wire:  # and only if it is solid news, or comes from the organisation itself
+        if w.get("s") and w.get("r") and w.get("i", 2) < 3 and not w.get("own"):
+            passed[w["u"]] = w["t"]
+    wire = [w for w in wire if w["u"] not in passed]
+    for w in wire:
+        if w.get("s") and w.get("n"):  # asked, no usable answer: not worth asking again
+            passed[w["u"]] = w["t"]
+    left, wire = [w for w in left if not w.get("s")], [w for w in wire if not w.get("s") or w.get("r")]
+    if ask:
+        print("Matching:", digest.match(wire, ask, group_stories, sim_table))
     groups = []
-    for g in group_stories(wire):
+    for g in join(wire, group_stories(wire)):
         members = sorted((wire[k] for k in g), key=lambda w: w["t"])
         key = format(abs(hash_text(members[0]["u"])), "x")[:8]
         for w in members:
@@ -261,7 +329,7 @@ def build(sources, readings, previous, now, ask=None):
         groups.append(key)
     return {
         "at": iso(now), "wire": wire, "outlets": sorted(outlets, key=lambda o: -(o.get("score") or 0)),
-        "left": left,
+        "left": left, "passed": passed,
     }, working
 
 
@@ -288,10 +356,12 @@ def main():
     live = [s for s in sources if s["status"] == "live"]
     reads = os.environ.get("READER_URL"), os.environ.get("READER_KEY")
     with concurrent.futures.ThreadPoolExecutor(24) as pool:
-        talk = pool.submit(community.collect, fetch, previous.get("community"), now)
+        ask = reader.asker(*reads) if all(reads) else None
+        talk = pool.submit(community.collect, fetch, previous.get("community"), now, ask)
         readings = dict(zip((s["name"] for s in live), pool.map(lambda s: read_source(s, now), live)))
-        data, working = build(sources, readings, previous, now, reader.asker(*reads) if all(reads) else None)
+        data, working = build(sources, readings, previous, now, ask)
         data["community"] = talk.result()
+    print("Digests:", digest.write(data, previous, ask, now))
     for name, (_, problem) in readings.items():
         if problem:
             print(f"  {name} {problem}")

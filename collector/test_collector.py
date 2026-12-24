@@ -2,7 +2,7 @@ import datetime as dt, json, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import collect, community, reader, rules
+import collect, community, digest, reader, rules
 
 NOW = dt.datetime(2026, 12, 24, 5, 0, tzinfo=dt.timezone.utc)
 SRC = {"country": "CA", "name": "Example", "site": "example.com", "status": "live", "feed": "https://example.com/rss", "hosts": ["example.com"], "safe": 30, "trust": 25, "clear": 10}
@@ -146,6 +146,77 @@ class Reader(unittest.TestCase):
         d, _ = collect.build([SRC], {"Example": ([("OpenAI ships a model", "https://example.com/1", NOW - dt.timedelta(hours=1), "")], None)}, {}, NOW, ask)
         self.assertEqual((len(d["wire"]), d["left"]), (1, []))
         self.assertNotIn("n", d["wire"][0])
+
+
+class AddingUp(unittest.TestCase):
+    """The parts that join reports, summarise stories and describe the picture."""
+    def wire(self, n=8):
+        return [{"c": "US", "o": f"O{k}", "h": f"Story number {k} on AI", "b": f"Brief {k}.", "u": f"https://example.com/{k}", "t": f"2026-12-24T0{k % 5}:00Z", "k": "policy", "r": reader.VERSION, "i": 3} for k in range(n)]
+
+    def test_a_story_that_hides_ai_in_its_description_needs_the_readers_approval(self):
+        item = ([("Company cuts staff", "https://example.com/1", NOW - dt.timedelta(hours=1), "It says AI does the work now.")], None)
+        self.assertEqual(collect.build([SRC], {"Example": item}, {}, NOW)[0]["wire"], [])
+        say = lambda v: lambda m: {"response": json.dumps([{"n": 1, "v": v, "k": "adoption", "b": "", "p": "us", "i": 3}])}
+        kept, _ = collect.build([SRC], {"Example": item}, {}, NOW, say("keep"))
+        self.assertEqual((len(kept["wire"]), kept["wire"][0]["p"]), (1, "US"))
+        self.assertEqual(len(collect.build([SRC], {"Example": ([], "gone")}, kept, NOW)[0]["wire"]), 1)
+        dropped, _ = collect.build([SRC], {"Example": item}, {}, NOW, say("off"))
+        self.assertEqual((dropped["wire"], dropped["left"], list(dropped["passed"])), ([], [], ["https://example.com/1"]))
+
+    def test_a_match_joins_two_reports_and_loops_do_no_harm(self):
+        W = self.wire(4)
+        W[1]["j"], W[2]["j"] = W[0]["u"], W[1]["u"]
+        self.assertEqual([sorted(g) for g in collect.join(W, [])], [[0, 1, 2]])
+
+    def test_a_summary_with_an_invented_figure_is_refused(self):
+        W = self.wire(2)
+        good = {"h": "A neutral headline", "b": "Something happened.", "m": "It costs 900 jobs.", "d": "", "q": ""}
+        s = digest.story(W, lambda m: {"response": json.dumps(good)})
+        self.assertEqual((s["b"], "m" in s), ("Something happened.", False))
+        self.assertIsNone(digest.story(W, lambda m: {"response": json.dumps({**good, "b": "It cost $77 million."})}))
+
+    def test_strays_leave_a_story_and_doubles_become_one(self):
+        W = self.wire(8)
+        for w, g in zip(W, "aaaabbcc"):
+            w["g"] = g
+        def ask(m):
+            if m[0]["content"] == digest.MERGE:
+                return {"response": '[{"n":1,"same":[1,2]}]'}
+            if m[0]["content"] == digest.STORY:
+                return {"response": json.dumps({"h": "A story", "b": "It happened.", "not": [4] if m[1]["content"].startswith("1. O0") and "O4" not in m[1]["content"] else []})}
+            raise OSError
+        data = {"wire": W}
+        digest.write(data, {}, ask, NOW)
+        self.assertEqual(sorted(data["stories"]), ["a", "c"])
+        self.assertEqual(sum(w.get("z", 0) for w in W), 1)
+        self.assertEqual(len(collect.join(W, [[0, 1, 2, 3], [4, 5], [6, 7]])), 2)
+
+    def test_every_point_in_the_picture_leads_to_a_report(self):
+        data = {"wire": self.wire(), "stories": {}}
+        answer = {"lead": "Much is going on.", "points": [{"n": n, "t": f"Point about {n - 1 if n < 9 else 1}"} for n in (1, 2, 2, 3, 4, 99)]}
+        for p in answer["points"]:
+            p["t"] = "Something happened"
+        pic = digest.picture(data, lambda m: {"response": json.dumps(answer)}, NOW)
+        self.assertEqual(len(pic["points"]), 4)
+        self.assertTrue({p["u"] for p in pic["points"]} <= {w["u"] for w in data["wire"]})
+
+    def test_the_last_picture_stays_when_the_reader_is_down_but_not_for_ever(self):
+        def down(m):
+            raise OSError
+        old = lambda h: {"picture": {"at": collect.iso(NOW - dt.timedelta(hours=h)), "lead": "x", "points": [{"t": "a", "u": f"https://example.com/{k}"} for k in range(4)]}}
+        for hours, there in ((2, True), (9, False)):
+            data = {"wire": self.wire()}
+            digest.write(data, old(hours), down, NOW)
+            self.assertEqual("picture" in data, there)
+
+    def test_themes_need_real_threads(self):
+        T = [{"h": f"Thread {n}", "u": f"https://example.com/{n}", "r": 5, "w": "Forum"} for n in range(9)]
+        rows = [{"n": k, "h": "A subject", "t": "People ask things.", "of": of} for k, of in enumerate(([1, 2], [3, 4], [5, 6], [7, 99]), 1)]
+        self.assertEqual(len(community.themes(T, lambda m: {"response": json.dumps(rows)}, NOW)["list"]), 3)
+
+    def test_the_newsroom_page_is_read(self):
+        page = b'<time>Dec 21, 2026</time></header><a class="x" href="/news/a-post"><h3 class="y">A <b>post</b></h3><p class="z">What it says.</p></a>'
+        self.assertEqual([(t, u, a) for t, u, _, a in collect.parse_newsroom(page)], [("A post", "https://www.anthropic.com/news/a-post", "What it says.")])
 
 
 class Sources(unittest.TestCase):

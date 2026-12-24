@@ -1,5 +1,6 @@
 // Country names, capitals, regions and positions: mledoze/countries, ODbL 1.0
 window.PLACES={
+"EU":["European Union","Brussels","Europe",50.8,4.4],
 "AF":["Afghanistan","Kabul","Asia",33,65],
 "AL":["Albania","Tirana","Europe",41,20],
 "DZ":["Algeria","Algiers","Africa",28,3],

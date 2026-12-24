@@ -1,3 +1,5 @@
+import { door as page } from "./door.js";
+
 // The front door. Every request comes through here, and nothing is served without the password.
 // If no password has been set, the site stays shut.
 // Models the reader may use, all inside Cloudflare's free daily allowance. Past the allowance they refuse; they never bill.
@@ -24,10 +26,7 @@ async function signedIn(request, env) {
 const GUARD = { "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin", "Strict-Transport-Security": "max-age=31536000" };
 const text = (body, status) => new Response(body, { status, headers: { ...GUARD, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
-const door = (wrong, status = 401) => new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Groundswell</title>
-<style>:root{color-scheme:dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#10294f,#04060c 60%);color:#edf2fc;font:18px/1.5 "Arial Narrow",Arial,sans-serif}form{width:min(340px,88vw);display:grid;gap:14px}svg{width:58px;fill:none;stroke:#6fdcff;stroke-width:2.2;stroke-linecap:round}h1{margin:0;font-size:40px;line-height:1}input,button{font:inherit;min-height:50px;border-radius:7px;box-sizing:border-box;width:100%}input{padding:0 14px;background:#0a0f1b;border:1px solid #40557a;color:inherit}button{border:0;background:#6fdcff;color:#03131b;font-weight:700;cursor:pointer}:focus-visible{outline:2px solid #6fdcff;outline-offset:2px}p{margin:0;color:#ffb3b3}</style>
-<form method="post" action="/enter"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M1 24h32M6 24a11 11 0 0 1 22 0M11 24a6 6 0 0 1 12 0M1.500 19a16 16 0 0 1 31 0"/></svg><h1>Groundswell</h1><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required autofocus>${wrong ? '<p role="alert">That password is not right. Try again.</p>' : ""}<button>Open</button></form></html>`,
-  { status, headers: { ...GUARD, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
+const door = (wrong, status = 401) => new Response(page(wrong), { status, headers: { ...GUARD, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; font-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
 
 export default {
   async fetch(request, env) {

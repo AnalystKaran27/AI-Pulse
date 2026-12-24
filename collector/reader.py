@@ -7,9 +7,9 @@ plain word rules in rules.py stand in and the headline appears without a brief.
 import concurrent.futures, json, re, urllib.request
 
 MODEL = "@cf/google/gemma-4-26b-a4b-it"   # chosen by comparing three free models on 64 real headlines
-BATCH, CALLS, WORKERS = 8, 16, 4   # headlines per question, questions per run, questions at once
+BATCH, CALLS, WORKERS = 7, 26, 4   # headlines per question, questions per run, questions at once
 TRIES = 4                          # after this many failed attempts a headline is left as it is
-VERSION = 1                        # raise this to have every headline read again
+VERSION = 2                        # raise this to have every headline read again
 WHY = {"off": "Not really about AI", "promo": "Promotion", "opinion": "Opinion, nothing new reported", "light": "Light or seasonal", "roundup": "Round-up or look back", "howto": "Tips or how-to", "minor": "Too minor"}
 TOPICS = ("cyber", "policy", "models", "compute", "research", "tools", "adoption", "money")
 LANG = {"de": "German", "es": "Spanish", "pt": "Portuguese", "sv": "Swedish"}
@@ -37,15 +37,18 @@ For each item decide:
  "adoption" jobs, schools, health care, culture, companies putting AI to work, staff and offices
  "money" funding, shares, credit ratings, mergers and takeovers, profits, investment, executives' standing with investors
 "e": for an item marked as another language, its headline translated into natural English, with every word translated and names of institutions in their usual English form (US-Parlament is the US Congress). For an English item, "".
-"b": one or two short sentences, at most 32 words, telling the reader what happened and who is involved, in your own words and in English. Use only facts in the headline and description. Add nothing, guess nothing, give no opinion. Do not repeat the headline. Avoid jargon. If there is no description, or it adds nothing to the headline, use "".
+"b": two short sentences, at most 45 words, telling the reader what happened, who is involved and the most telling detail, in your own words and in English. Use only facts in the headline and description. Add nothing, guess nothing, give no opinion. Do not repeat the headline. Avoid jargon. If there is no description, or it adds nothing to the headline, use "".
+"m": why it matters: one plain sentence, at most 24 words, on the direct consequence for people, companies or the direction of AI. It must follow from the item itself. Say who can now do, pay, lose or avoid what. Good: "Banks using this software must patch it today." Bad: "AI is transforming security" or "This shows the potential of AI". No hype, no predictions stated as fact. If nothing concrete follows, use "".
+"p": where the news takes place or whom it concerns most, as a two-letter country code (US, CA, GB, CN, IN, EU for the European Union). For a company's own news, the company's home country. This is about the news, not about the outlet. If no single place, use "".
+"i": how big the news is for someone following AI: 5 changes the field or makes world news, 4 major, 3 solid, 2 small, 1 trivial. Be strict: most items are 2 or 3.
 
-Answer with a JSON array only, one object per item, in order: [{"n":1,"v":"keep","k":"policy","e":"","b":"..."}]"""
+Answer with a JSON array only, one object per item, in order: [{"n":1,"v":"keep","k":"policy","e":"","b":"...","m":"...","p":"US","i":3}]"""
 
 
 def question(items):
     rows = []
     for n, (w, blurb) in enumerate(items, 1):
-        rows.append(f"{n}. Headline: {w['h']}\n   Outlet: {w['o']}{', in ' + LANG.get(w['l'], w['l']) if w.get('l') else ''}\n   Description: {blurb[:450] or '(none)'}")
+        rows.append(f"{n}. Headline: {w['h']}\n   Outlet: {w['o']}{', in ' + LANG.get(w['l'], w['l']) if w.get('l') else ''}\n   Description: {blurb[:700] or '(none)'}")
     return [{"role": "system", "content": PROMPT}, {"role": "user", "content": "\n".join(rows)}]
 
 
@@ -90,6 +93,10 @@ def same(e, h):
     return len(a) > 2 and len(a & b) >= len(a) * 0.7
 
 
+# Sentences that sound like a reason but say nothing.
+HOLLOW = re.compile(r"\b(?:highlights?|underscores?|underlines|showcases?|demonstrates the|signals? the (?:growing|increasing)|game.chang|revolutioni|rais(?:es|ing) (?:new |important |further )?questions|demonstrates?|critical for|crucial|revolutioni[sz]e|growing challenges|typically|increasingly (?:being )?integrated|represents a|marks a (?:shift|significant)|potential (?:of|for) AI)\b", re.I)
+
+
 def copied(new, source, run=11):
     a, b = re.findall(r"\w+", new.lower()), " " + " ".join(re.findall(r"\w+", source.lower())) + " "
     return any(" " + " ".join(a[i:i + run]) + " " in b for i in range(len(a) - run + 1))
@@ -100,13 +107,20 @@ def settle(w, blurb, r):
     if r.get("v") != "keep" and r.get("v") not in WHY or r.get("k") not in TOPICS:
         return None
     source, out = w["h"] + " " + blurb, {"v": r["v"], "k": r["k"]}
-    e, b = tidy(r.get("e"), 260), tidy(r.get("b"), 300)
+    e, b = tidy(r.get("e"), 260), tidy(r.get("b"), 420)
     if w.get("l"):
         if not e or not sound(e, source) or same(e, w["h"]):
             return None
         out["e"] = e
     if b and blurb and sound(b, source) and not copied(b, blurb):
         out["b"] = b
+    m, p, i = tidy(r.get("m"), 260), str(r.get("p") or "").upper(), r.get("i")
+    if m and out["v"] == "keep" and sound(m, source) and not HOLLOW.search(m):
+        out["m"] = m
+    if re.fullmatch(r"[A-Z]{2}", p):
+        out["p"] = "GB" if p == "UK" else p
+    if i in (1, 2, 3, 4, 5):
+        out["i"] = i
     return out
 
 
@@ -142,7 +156,7 @@ def asker(url, key):
     return ask
 
 
-KEPT = ("v", "k", "e", "b", "r", "n")
+KEPT = ("v", "k", "e", "b", "m", "p", "i", "r", "n", "j", "q", "z")
 
 
 def rescue(wire, groups):
