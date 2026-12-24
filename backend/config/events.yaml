@@ -1,0 +1,4 @@
+# Hand-maintained dates for the calendar strip (Milestone 5).
+# Example:
+#   - {date: 2027-01-15, title: "Consultation closes", kind: policy, url: "https://..."}
+events: []

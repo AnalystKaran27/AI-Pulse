@@ -1,0 +1,195 @@
+# Companies and keywords to follow. Nothing reads this file until Milestone 2.
+# Account names, feeds and status pages are a first draft. Milestone 2 checks each one
+# against the live service before using it. null means "not known yet" or "none".
+
+top:
+  - id: openai
+    name: OpenAI
+    logo: openai.svg
+    huggingface_org: openai
+    github_org: openai
+    blog_rss: https://openai.com/news/rss.xml
+    status_page: https://status.openai.com
+    ticker: null
+    headquarters: [37.77, -122.42]
+  - id: anthropic
+    name: Anthropic
+    logo: anthropic.svg
+    huggingface_org: Anthropic
+    github_org: anthropics
+    blog_rss: null
+    status_page: https://status.anthropic.com
+    ticker: null
+    headquarters: [37.77, -122.42]
+  - id: google
+    name: Google (DeepMind)
+    logo: google.svg
+    huggingface_org: google
+    github_org: google-deepmind
+    blog_rss: https://deepmind.google/blog/rss.xml
+    status_page: https://status.cloud.google.com
+    ticker: GOOGL
+    headquarters: [37.42, -122.08]
+  - id: microsoft
+    name: Microsoft
+    logo: microsoft.svg
+    huggingface_org: microsoft
+    github_org: microsoft
+    blog_rss: null
+    status_page: null
+    ticker: MSFT
+    headquarters: [47.64, -122.13]
+  - id: nvidia
+    name: Nvidia
+    logo: nvidia.svg
+    huggingface_org: nvidia
+    github_org: NVIDIA
+    blog_rss: null
+    status_page: null
+    ticker: NVDA
+    headquarters: [37.37, -121.96]
+  - id: meta
+    name: Meta
+    logo: meta.svg
+    huggingface_org: facebook
+    github_org: facebookresearch
+    blog_rss: null
+    status_page: null
+    ticker: META
+    headquarters: [37.48, -122.15]
+  - id: amazon
+    name: Amazon
+    logo: amazon.svg
+    huggingface_org: amazon
+    github_org: aws
+    blog_rss: null
+    status_page: null
+    ticker: AMZN
+    headquarters: [47.62, -122.34]
+  - id: xai
+    name: xAI
+    logo: xai.svg
+    huggingface_org: xai-org
+    github_org: xai-org
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [37.44, -122.14]
+  - id: oracle
+    name: Oracle
+    logo: oracle.svg
+    huggingface_org: null
+    github_org: oracle
+    blog_rss: null
+    status_page: null
+    ticker: ORCL
+    headquarters: [30.27, -97.74]
+  - id: amd
+    name: AMD
+    logo: amd.svg
+    huggingface_org: amd
+    github_org: amd
+    blog_rss: null
+    status_page: null
+    ticker: AMD
+    headquarters: [37.35, -121.95]
+
+rising:
+  - id: moonshot
+    name: Moonshot AI (Kimi)
+    logo: moonshot.svg
+    huggingface_org: moonshotai
+    github_org: MoonshotAI
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [39.9, 116.41]
+  - id: deepseek
+    name: DeepSeek
+    logo: deepseek.svg
+    huggingface_org: deepseek-ai
+    github_org: deepseek-ai
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [30.27, 120.16]
+  - id: mistral
+    name: Mistral
+    logo: mistral.svg
+    huggingface_org: mistralai
+    github_org: mistralai
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [48.86, 2.35]
+  - id: cognition
+    name: Cognition
+    logo: cognition.svg
+    huggingface_org: null
+    github_org: null
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [37.77, -122.42]
+  - id: perplexity
+    name: Perplexity
+    logo: perplexity.svg
+    huggingface_org: perplexity-ai
+    github_org: perplexityai
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [37.77, -122.42]
+
+# Checked weekly only.
+bench:
+  - id: alibaba
+    name: Alibaba (Qwen)
+    logo: alibaba.svg
+    huggingface_org: Qwen
+    github_org: QwenLM
+    blog_rss: null
+    status_page: null
+    ticker: BABA
+    headquarters: [30.27, 120.16]
+  - id: tsmc
+    name: TSMC
+    logo: tsmc.svg
+    huggingface_org: null
+    github_org: null
+    blog_rss: null
+    status_page: null
+    ticker: TSM
+    headquarters: [24.77, 121.01]
+  - id: ssi
+    name: Safe Superintelligence
+    logo: ssi.svg
+    huggingface_org: null
+    github_org: null
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [37.44, -122.14]
+  - id: thinking-machines
+    name: Thinking Machines
+    logo: thinking-machines.svg
+    huggingface_org: thinkingmachines
+    github_org: thinking-machines-lab
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [37.77, -122.42]
+  - id: elevenlabs
+    name: ElevenLabs
+    logo: elevenlabs.svg
+    huggingface_org: null
+    github_org: elevenlabs
+    blog_rss: null
+    status_page: null
+    ticker: null
+    headquarters: [40.71, -74.01]
+
+keywords:
+  - agent evaluation
+  - Canada
+  - open weights

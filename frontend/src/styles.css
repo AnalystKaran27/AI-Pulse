@@ -1,0 +1,73 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+/* The palette is the hour before sunrise: dusk-blue ground, one warm light. */
+:root {
+  color-scheme: dark;
+  --ground: #171b2d;
+  --raised: #20253b;
+  --line: #3a415e;
+  --ink: #f3eee4;
+  --soft: #b4b9cf;
+  --dawn: #ffb186;
+  --on-dawn: #2a1409;
+
+  --cat-models: #bda6ff;
+  --cat-tools: #f3bd57;
+  --cat-research: #74d3da;
+  --cat-policy: #85b5ff;
+  --cat-cyber: #ff8d82;
+  --cat-compute: #e6a679;
+  --cat-money: #86d9a1;
+  --cat-adoption: #f2a3cf;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #eceff6;
+  --raised: #fbfcfe;
+  --line: #c3c9da;
+  --ink: #1b2038;
+  --soft: #4e5674;
+  --dawn: #a8431a;
+  --on-dawn: #ffffff;
+
+  --cat-models: #6540c4;
+  --cat-tools: #835400;
+  --cat-research: #0b6a72;
+  --cat-policy: #1f5bb8;
+  --cat-cyber: #b3271c;
+  --cat-compute: #8f4b18;
+  --cat-money: #1c6d3b;
+  --cat-adoption: #a02c70;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-dawn: var(--dawn);
+  --color-on-dawn: var(--on-dawn);
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--dawn);
+    outline-offset: 3px;
+  }
+}

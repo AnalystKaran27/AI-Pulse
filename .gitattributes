@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Windows needs its own line endings here, including inside GitHub's ZIP downloads.
+*.bat -text
+*.woff2 binary
+*.png binary
+frontend/dist/** linguist-generated

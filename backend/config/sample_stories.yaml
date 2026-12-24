@@ -1,0 +1,340 @@
+# Invented stories for sample mode. Every company, model and event here is made up.
+# Real places are used only so the map has somewhere to put a pulse.
+
+sources:
+  - {id: huggingface, name: Hugging Face, delay: 1.1}
+  - {id: github, name: GitHub, delay: 2.4, fails: true}   # shows how a failure looks
+  - {id: hackernews, name: Hacker News, delay: 0.7}
+  - {id: blogs, name: Company blogs, delay: 1.8}
+  - {id: newsletters, name: Newsletters, delay: 2.9}
+  - {id: policy, name: Policy, delay: 3.4}
+  - {id: cyber, name: Security alerts, delay: 2.1}
+  - {id: worldnews, name: World news, delay: 4.0}
+
+stories:
+  - key: larkspur-open-model
+    headline: Larkspur Labs releases a free model that runs on an ordinary laptop
+    why: You could run a capable assistant on your own computer, with nothing sent to the cloud.
+    summary: Larkspur 8B can be downloaded and used for free, including at work. Early testers say it writes and summarises well. It needs about 6 GB of free memory.
+    category: models
+    score: 9.1
+    label: confirmed
+    hours_ago: 5
+    sources: [huggingface, blogs, hackernews, newsletters]
+    companies: [Larkspur Labs]
+    countries: [France]
+    coordinates: [48.86, 2.35]
+    work: true
+    mood: good
+    mood_reason: People like the speed. A few report weak answers in languages other than English.
+
+  - key: ottawa-ai-labels
+    headline: Ottawa asks the public how content made by AI should be labelled
+    why: If the rules go ahead, Canadian businesses would have to say when customers are reading or hearing AI.
+    summary: The sample consultation runs for 60 days and covers ads, customer service and political messages. Small businesses may get extra time to comply.
+    category: policy
+    score: 8.6
+    label: confirmed
+    hours_ago: 9
+    sources: [policy, worldnews]
+    countries: [Canada]
+    coordinates: [45.42, -75.70]
+    work: true
+    mood: mixed
+    mood_reason: Most support labels. Small firms worry about the paperwork.
+
+  - key: assistant-plugin-flaw
+    headline: A flaw in a popular AI plugin let web pages read private notes
+    why: If your team connects AI assistants to its files, check that the plugin has been updated.
+    summary: A hidden instruction on a web page could make the Quillpad plugin share a user's notes. The maker has released a fix and says it has seen no sign of misuse.
+    category: cyber
+    score: 8.3
+    label: confirmed
+    hours_ago: 14
+    sources: [cyber, hackernews]
+    companies: [Quillpad]
+    countries: [United States]
+    coordinates: [37.77, -122.42]
+    work: true
+    mood: bad
+    mood_reason: Users are frustrated that the fix took three weeks.
+
+  - key: survey-pilots
+    headline: Four in ten large firms have moved an AI project past the trial stage
+    why: It gives you a yardstick for how your own organisation compares.
+    summary: A sample survey of 1,200 managers found customer support and document search were the most common uses. Unclear costs were the main reason projects stalled.
+    category: adoption
+    score: 7.7
+    label: reported
+    hours_ago: 20
+    sources: [newsletters, worldnews]
+    companies: [Harrow Research]
+    countries: [United Kingdom]
+    coordinates: [51.51, -0.13]
+    work: true
+
+  - key: tamarind-raise
+    headline: Tamarind AI is said to be raising money at twice its last valuation
+    why: It suggests investors still expect fast growth from companies that build AI helpers for office work.
+    summary: Two people familiar with the talks described the deal, and the company has not commented. The terms could still change.
+    category: money
+    score: 7.2
+    label: rumour
+    hours_ago: 11
+    sources: [newsletters]
+    companies: [Tamarind AI]
+    countries: [Singapore]
+    coordinates: [1.35, 103.82]
+    mood: mixed
+    mood_reason: Some call it overpriced. Others point to strong sales.
+
+  - key: montreal-long-documents
+    headline: Montréal researchers cut the cost of reading very long documents
+    why: Tools that search contracts or reports could become noticeably cheaper.
+    summary: The method skips passages that are unlikely to matter and rereads the rest. The team reports similar accuracy at about a third of the cost.
+    category: research
+    score: 6.9
+    label: confirmed
+    hours_ago: 30
+    sources: [hackernews, newsletters]
+    countries: [Canada]
+    coordinates: [45.50, -73.57]
+
+  - key: orchard-price-cut
+    headline: Orchard halves the price of its mid-size model
+    why: Apps built on it may get cheaper or more generous with free use.
+    summary: The new price applies right away to existing customers. The model itself has not changed.
+    category: models
+    score: 6.7
+    label: confirmed
+    hours_ago: 16
+    sources: [blogs, hackernews]
+    companies: [Orchard]
+    countries: [United States]
+    coordinates: [47.61, -122.33]
+    work: true
+
+  - key: quebec-data-centre
+    headline: A data centre planned near Québec City would run on hydro power
+    why: Where these buildings go affects local power supply, jobs and bills.
+    summary: The sample proposal needs provincial approval. Work would start next year at the earliest.
+    category: compute
+    score: 6.5
+    label: reported
+    hours_ago: 26
+    sources: [worldnews]
+    companies: [Northlight Compute]
+    countries: [Canada]
+    coordinates: [46.81, -71.21]
+
+  - key: fieldnote-meetings
+    headline: Fieldnote now writes meeting notes without sending audio online
+    why: It removes one of the main privacy objections to AI note-takers.
+    summary: The feature works on recent laptops and is included in the free plan. Notes can take a few minutes to appear on older machines.
+    category: tools
+    score: 6.4
+    label: confirmed
+    hours_ago: 22
+    sources: [blogs]
+    companies: [Fieldnote]
+    countries: [Germany]
+    coordinates: [52.52, 13.40]
+    work: true
+
+  - key: brussels-guidance
+    headline: Brussels publishes a plain-language guide for small AI firms
+    why: Companies selling in Europe get clearer answers on what they need to document.
+    summary: The sample guide includes checklists and example forms. It explains existing rules and adds no new ones.
+    category: policy
+    score: 6.3
+    label: confirmed
+    hours_ago: 34
+    sources: [policy]
+    countries: [Belgium]
+    coordinates: [50.85, 4.35]
+
+  - key: heron-coder
+    headline: Heron's new coding model does well on tests but stumbles on big projects
+    why: Test scores alone may not tell you how it will perform on your own work.
+    summary: Independent testers ranked it near the top for short tasks. Results dropped when it had to change many files at once.
+    category: models
+    score: 6.2
+    label: reported
+    hours_ago: 40
+    sources: [huggingface, hackernews]
+    companies: [Heron]
+    countries: [China]
+    coordinates: [39.90, 116.41]
+    mood: mixed
+    mood_reason: Praised for small fixes and criticised for losing track of larger ones.
+
+  - key: voice-scam-warning
+    headline: Banks warn of a rise in phone scams using copied voices
+    why: Agree on a family or team password for urgent money requests.
+    summary: The sample notice says callers are imitating relatives and managers. Banks advise hanging up and calling back on a known number.
+    category: cyber
+    score: 6.1
+    label: confirmed
+    hours_ago: 44
+    sources: [cyber, worldnews]
+    countries: [Australia]
+    coordinates: [-33.87, 151.21]
+    work: true
+
+  - key: toronto-hospital
+    headline: A Toronto hospital reports shorter waits after an AI scheduling trial
+    why: It is a practical example of AI helping with admin and leaving medical decisions to staff.
+    summary: The sample trial covered two clinics over six months. Staff could override every suggestion.
+    category: adoption
+    score: 6.0
+    label: reported
+    hours_ago: 50
+    sources: [worldnews]
+    countries: [Canada]
+    coordinates: [43.65, -79.38]
+
+  - key: chip-delay
+    headline: Bramble Semiconductor may ship its next AI chip a quarter late
+    why: A delay could keep AI computing expensive for longer.
+    summary: Suppliers say a packaging step is taking longer than planned. Bramble has not confirmed a change.
+    category: compute
+    score: 5.9
+    label: rumour
+    hours_ago: 28
+    sources: [newsletters]
+    companies: [Bramble Semiconductor]
+    countries: [Taiwan]
+    coordinates: [25.03, 121.57]
+
+  - key: agent-tests
+    headline: A new public test checks whether AI helpers finish multi-step jobs
+    why: It measures useful work, which is closer to how people use these tools.
+    summary: Tasks include booking travel and tidying spreadsheets. The best system finished just over half.
+    category: research
+    score: 5.8
+    label: confirmed
+    hours_ago: 55
+    sources: [hackernews]
+    countries: [United States]
+    coordinates: [42.36, -71.06]
+    work: true
+
+  - key: sketchwell-editor
+    headline: Sketchwell adds an undo history for AI image edits
+    why: You can try bold changes without losing the version you liked.
+    summary: Each edit is saved as a step you can return to. The update is free for current users.
+    category: tools
+    score: 5.4
+    label: confirmed
+    hours_ago: 60
+    sources: [blogs]
+    companies: [Sketchwell]
+    countries: [Sweden]
+    coordinates: [59.33, 18.07]
+
+  - key: fernway-results
+    headline: Fernway's AI sales grew more slowly than expected
+    why: It hints that some customers are pausing before they buy more.
+    summary: Sales still rose from a year ago. The company says large orders moved into next quarter.
+    category: money
+    score: 5.3
+    label: confirmed
+    hours_ago: 48
+    sources: [worldnews, newsletters]
+    companies: [Fernway]
+    countries: [United States]
+    coordinates: [40.71, -74.01]
+
+  - key: tokyo-robots
+    headline: A Tokyo warehouse is testing robots that follow spoken instructions
+    why: Workers can redirect a robot without learning to program it.
+    summary: The sample pilot uses 12 robots on one floor. People stay in charge of anything fragile.
+    category: adoption
+    score: 5.1
+    label: reported
+    hours_ago: 66
+    sources: [worldnews]
+    countries: [Japan]
+    coordinates: [35.68, 139.69]
+
+  - key: small-translation
+    headline: A tiny translation model covers 40 African languages
+    why: It works offline on a phone, which helps where internet access is patchy.
+    summary: The model is free to use and was built with local speakers. Quality varies between languages.
+    category: models
+    score: 5.0
+    label: confirmed
+    hours_ago: 70
+    sources: [huggingface]
+    countries: [Kenya]
+    coordinates: [-1.29, 36.82]
+    mood: good
+    mood_reason: Speakers welcome the coverage and are already sending corrections.
+
+  - key: brasilia-schools
+    headline: Brasília drafts rules for AI in public schools
+    why: Other education systems may borrow the approach.
+    summary: The sample draft lets teachers decide when AI is allowed. Schools could not use it to grade alone.
+    category: policy
+    score: 4.9
+    label: reported
+    hours_ago: 72
+    sources: [policy, worldnews]
+    countries: [Brazil]
+    coordinates: [-15.79, -47.88]
+
+  - key: library-update
+    headline: A widely used AI toolkit fixes a memory problem
+    why: Developers should see fewer crashes on long jobs.
+    summary: The update replaces last week's release. No changes to existing projects are needed.
+    category: tools
+    score: 4.6
+    label: confirmed
+    hours_ago: 58
+    sources: [hackernews]
+
+  - key: cooling-study
+    headline: Warmer cooling water could cut data centre energy use
+    why: Lower energy use would ease pressure on local power grids.
+    summary: The sample study ran servers slightly hotter for a year. Failure rates stayed about the same.
+    category: compute
+    score: 4.4
+    label: reported
+    hours_ago: 80
+    sources: [newsletters]
+    countries: [Norway]
+    coordinates: [59.91, 10.75]
+
+  - key: poem-detector
+    headline: People still cannot reliably spot AI-written poems
+    why: It is another sign that guessing by eye is a poor way to detect AI writing.
+    summary: Readers in a sample study did slightly worse than a coin toss. Experience with poetry helped only a little.
+    category: research
+    score: 4.0
+    label: confirmed
+    hours_ago: 90
+    sources: [hackernews]
+
+  - key: mango-merger
+    headline: Two small AI search companies are rumoured to be merging
+    why: Customers of either one may want to export their data, just in case.
+    summary: The claim comes from a single anonymous post. Neither company has responded.
+    category: money
+    score: 3.6
+    label: rumour
+    hours_ago: 36
+    sources: [hackernews]
+    countries: [India]
+    coordinates: [12.97, 77.59]
+
+  - key: vancouver-meetup
+    headline: Vancouver developers share a free course on testing AI helpers
+    why: It is a gentle starting point if your team is about to build one.
+    summary: The course has six short lessons and needs only basic coding knowledge.
+    category: tools
+    score: 3.4
+    label: confirmed
+    hours_ago: 100
+    sources: [blogs]
+    countries: [Canada]
+    coordinates: [49.28, -123.12]
