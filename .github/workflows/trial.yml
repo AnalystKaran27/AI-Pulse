@@ -23,6 +23,8 @@ jobs:
           subprocess.run([sys.executable, "collector/collect.py", "--out", "/tmp/1.json"], env=env)
           subprocess.run([sys.executable, "collector/collect.py", "--previous", "/tmp/1.json", "--out", "/tmp/2.json"], env=env)
           subprocess.run([sys.executable, "collector/collect.py", "--previous", "/tmp/2.json", "--out", "/tmp/3.json"], env=env)
-          print("EDITION " + open("/tmp/3.json").read())
+          import base64, zlib
+          z = base64.b64encode(zlib.compress(open("/tmp/3.json", "rb").read(), 9)).decode()
+          [print("ZZ" + z[i:i + 900], flush=True) for i in range(0, len(z), 900)]
           P
           python3 collector/go.py
