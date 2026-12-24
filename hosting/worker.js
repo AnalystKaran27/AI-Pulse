@@ -1,5 +1,7 @@
 // The front door. Every request comes through here, and nothing is served without the password.
 // If no password has been set, the site stays shut.
+// Models the reader may use, all inside Cloudflare's free daily allowance. Past the allowance they refuse; they never bill.
+const MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/zai-org/glm-4.7-flash", "@cf/openai/gpt-oss-20b", "@cf/mistralai/mistral-small-3.1-24b-instruct"];
 const DAYS = 30, COOKIE = "__Host-groundswell", MAX = 5_000_000;
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -35,7 +37,15 @@ export default {
 
     // The news collector delivers and reads back the latest edition with its own key.
     const bearer = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
-    const collector = pathname === "/data/live.json" && bearer !== "" && (await same(bearer, await sign(env, "collector")));
+    const collector = (pathname === "/data/live.json" || pathname === "/think") && bearer !== "" && (await same(bearer, await sign(env, "collector")));
+    if (pathname === "/think") {
+      if (!collector || request.method !== "POST") return text("Not allowed.", 403);
+      const ask = await request.json().catch(() => ({}));
+      if (!MODELS.includes(ask.model) || !Array.isArray(ask.messages) || JSON.stringify(ask.messages).length > 40_000) return text("Not a question.", 400);
+      const { model, messages, extra } = ask;
+      try { return Response.json(await env.AI.run(model, { ...extra, messages, max_tokens: 3000, temperature: 0.2 }), { headers: { "Cache-Control": "no-store" } }); }
+      catch (e) { return text("The reader is not available: " + String(e.message || e).slice(0, 200), 503); }
+    }
     if (request.method === "PUT") {
       if (!collector) return text("Not allowed.", 403);
       const body = await request.text();

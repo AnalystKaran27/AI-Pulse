@@ -13,12 +13,17 @@ t 401 "empty password" -d x=1 "$B/enter"
 t 401 "invented pass" -H "Cookie: __Host-groundswell=9999999999999.$(printf 'a%.0s' $(seq 64))" "$B/app.js"
 t 403 "stranger cannot deliver news" -X PUT -d '{"wire":[1]}' "$B/data/live.json"
 t 403 "wrong key cannot deliver news" -X PUT -H "Authorization: Bearer x" -d '{"wire":[1]}' "$B/data/live.json"
+t 403 "stranger cannot use the reader" -X POST -d '{"messages":[]}' "$B/think"
+t 403 "wrong key cannot use the reader" -X POST -H "Authorization: Bearer x" -d '{"messages":[]}' "$B/think"
 t 401 "password itself is not a key" -H "Authorization: Bearer $PW" "$B/data/live.json"
 K=$(printf collector | openssl dgst -sha256 -hmac "$PW" | sed 's/.* //')
 t 401 "collector key opens nothing else" -H "Authorization: Bearer $K" "$B/app.js"
 t 400 "broken edition refused" -X PUT -H "Authorization: Bearer $K" -d 'nonsense' "$B/data/live.json"
+t 400 "reader refuses unknown models" -X POST -H "Authorization: Bearer $K" -d '{"model":"x","messages":[]}' "$B/think"
+t 403 "reader answers questions only" -H "Authorization: Bearer $K" "$B/think"
 C=$(curl -s -D - -o /dev/null -d "password=$PW" "$B/enter" | tr -d '\r' | sed -n 's/^set-cookie: \([^;]*\).*/\1/Ip')
 for f in / /app.js /globe.js /fonts/archivo-latin-wdth-normal.woff2; do t 200 "signed in gets $f" -H "Cookie: $C" "$B$f"; done
 t 401 "altered pass" -H "Cookie: ${C/=1/=2}" "$B/app.js"
 t 403 "a visitor cannot deliver news" -X PUT -H "Cookie: $C" -d '{"wire":[1]}' "$B/data/live.json"
+t 403 "a visitor cannot use the reader" -X POST -H "Cookie: $C" -d '{"messages":[]}' "$B/think"
 exit $bad
