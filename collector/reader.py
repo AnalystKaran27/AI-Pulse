@@ -38,7 +38,7 @@ For each item decide:
  "money" funding, shares, credit ratings, mergers and takeovers, profits, investment, executives' standing with investors
 "e": for an item marked as another language, its headline translated into natural English, with every word translated and names of institutions in their usual English form (US-Parlament is the US Congress). For an English item, "".
 "b": two short sentences, at most 45 words, telling the reader what happened, who is involved and the most telling detail, in your own words and in English. Use only facts in the headline and description. Add nothing, guess nothing, give no opinion. Do not repeat the headline. Avoid jargon. If there is no description, or it adds nothing to the headline, use "".
-"m": why it matters: one plain sentence, at most 24 words, on the direct consequence for people, companies or the direction of AI. It must follow from the item itself. No hype, no "highlights" or "underscores", no predictions stated as fact. If nothing honest can be said, use "".
+"m": why it matters: one plain sentence, at most 24 words, on the direct consequence for people, companies or the direction of AI. It must follow from the item itself. Say who can now do, pay, lose or avoid what. Good: "Banks using this software must patch it today." Bad: "AI is transforming security" or "This shows the potential of AI". No hype, no predictions stated as fact. If nothing concrete follows, use "".
 "p": where the news takes place or whom it concerns most, as a two-letter country code (US, CA, GB, CN, IN, EU for the European Union). For a company's own news, the company's home country. This is about the news, not about the outlet. If no single place, use "".
 "i": how big the news is for someone following AI: 5 changes the field or makes world news, 4 major, 3 solid, 2 small, 1 trivial. Be strict: most items are 2 or 3.
 
@@ -94,7 +94,7 @@ def same(e, h):
 
 
 # Sentences that sound like a reason but say nothing.
-HOLLOW = re.compile(r"\b(?:highlights?|underscores?|underlines|showcases?|demonstrates the|signals? the (?:growing|increasing)|game.chang|revolutioni|raises (?:important )?questions)\b", re.I)
+HOLLOW = re.compile(r"\b(?:highlights?|underscores?|underlines|showcases?|demonstrates the|signals? the (?:growing|increasing)|game.chang|revolutioni|rais(?:es|ing) (?:new |important |further )?questions|demonstrates?|critical for|crucial|revolutioni[sz]e|growing challenges|typically|increasingly (?:being )?integrated|represents a|marks a (?:shift|significant)|potential (?:of|for) AI)\b", re.I)
 
 
 def copied(new, source, run=11):
@@ -156,7 +156,7 @@ def asker(url, key):
     return ask
 
 
-KEPT = ("v", "k", "e", "b", "m", "p", "i", "r", "n", "j", "q")
+KEPT = ("v", "k", "e", "b", "m", "p", "i", "r", "n", "j", "q", "z")
 
 
 def rescue(wire, groups):

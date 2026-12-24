@@ -175,6 +175,22 @@ class AddingUp(unittest.TestCase):
         self.assertEqual((s["b"], "m" in s), ("Something happened.", False))
         self.assertIsNone(digest.story(W, lambda m: {"response": json.dumps({**good, "b": "It cost $77 million."})}))
 
+    def test_strays_leave_a_story_and_doubles_become_one(self):
+        W = self.wire(8)
+        for w, g in zip(W, "aaaabbcc"):
+            w["g"] = g
+        def ask(m):
+            if m[0]["content"] == digest.MERGE:
+                return {"response": '[{"n":1,"same":[1,2]}]'}
+            if m[0]["content"] == digest.STORY:
+                return {"response": json.dumps({"h": "A story", "b": "It happened.", "not": [4] if m[1]["content"].startswith("1. O0") and "O4" not in m[1]["content"] else []})}
+            raise OSError
+        data = {"wire": W}
+        digest.write(data, {}, ask, NOW)
+        self.assertEqual(sorted(data["stories"]), ["a", "c"])
+        self.assertEqual(sum(w.get("z", 0) for w in W), 1)
+        self.assertEqual(len(collect.join(W, [[0, 1, 2, 3], [4, 5], [6, 7]])), 2)
+
     def test_every_point_in_the_picture_leads_to_a_report(self):
         data = {"wire": self.wire(), "stories": {}}
         answer = {"lead": "Much is going on.", "points": [{"n": n, "t": f"Point about {n - 1 if n < 9 else 1}"} for n in (1, 2, 2, 3, 4, 99)]}

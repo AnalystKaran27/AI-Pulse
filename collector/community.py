@@ -110,8 +110,10 @@ def collect(fetch, previous, now, ask=None):
         name, url, hosts, who = f
         try:
             out = []
-            for title, link, at, _ in parse_feed(fetch(url)):
-                # Lobsters links out to the wider web, so the link goes to its own discussion page instead.
+            body = fetch(url)
+            if name == "Lobsters":  # links out to the wider web, so use its own discussion page instead
+                body = re.sub(rb"<link>[^<]*</link>(\s*<guid>[^<]*</guid>.*?<comments>)([^<]+)(</comments>)", rb"<link>\2</link>\1\2\3", body, flags=re.S)
+            for title, link, at, _ in parse_feed(body):
                 link = clean_link(link)
                 if not at or at > now or not title or UNFIT.search(title) or not safe_link(link, hosts or [re.sub(r"^https://(?:www\.)?|/.*$", "", url)]):
                     continue

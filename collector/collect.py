@@ -228,10 +228,11 @@ def join(items, groups):
             k = head[k]
         return k
     for g in groups:
+        g = [k for k in g if not items[k].get("z")]  # "z": the reader found it does not belong
         for k in g[1:]:
             head[root(k)] = root(g[0])
     for k, w in enumerate(items):
-        if w.get("j") in at:
+        if w.get("j") in at and not w.get("z"):
             head[root(k)] = root(at[w["j"]])
     out = defaultdict(list)
     for k in range(len(items)):
@@ -309,6 +310,10 @@ def build(sources, readings, previous, now, ask=None):
     for w in left:
         if w.get("s"):
             passed[w["u"]] = w["t"]
+    for w in wire:  # and only if it is solid news, or comes from the organisation itself
+        if w.get("s") and w.get("r") and w.get("i", 2) < 3 and not w.get("own"):
+            passed[w["u"]] = w["t"]
+    wire = [w for w in wire if w["u"] not in passed]
     for w in wire:
         if w.get("s") and w.get("n"):  # asked, no usable answer: not worth asking again
             passed[w["u"]] = w["t"]
