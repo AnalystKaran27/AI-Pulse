@@ -88,7 +88,8 @@ def parse_feed(body):
         if not link.startswith("http"):
             a = re.search(r"<link[^>]*rel=[\"']alternate[\"'][^>]*href=[\"']([^\"']+)", b) or re.search(r"<link[^>]*href=[\"']([^\"']+)", b)
             link = html.unescape(a[1]) if a else _tag(b, "guid")
-        out.append((plain(_tag(b, "title")), link.strip(), parse_time(_tag(b, "pubDate", "published", "updated", "dc:date"))))
+        about = plain(re.sub(r"^\s*\]\]>", "", _tag(b, "description", "summary", "media:description")), 500)
+        out.append((plain(_tag(b, "title")), link.strip(), parse_time(_tag(b, "pubDate", "published", "updated", "dc:date")), about))
     return out
 
 
@@ -120,7 +121,7 @@ def safe_link(url, hosts):
 
 
 def read_source(src, now):
-    """Returns (items, problem). Items are (title, link, time), newest first."""
+    """Returns (items, problem). Items are (title, link, time, description), newest first."""
     problem = "gave an empty feed"
     for attempt in range(3):  # some feeds come back empty once and full a moment later
         if attempt:
@@ -133,7 +134,7 @@ def read_source(src, now):
             problem = "could not be reached" if isinstance(e, (urllib.error.URLError, TimeoutError, OSError)) else "could not be read"
             continue
         out, seen = [], set()
-        for title, link, when in raw:
+        for title, link, when, about in raw:
             link = clean_link(link)
             if not title or not when or title in seen or not safe_link(link, src["hosts"]):
                 continue
@@ -141,7 +142,7 @@ def read_source(src, now):
             if when > now:  # a time in the future is never shown
                 continue
             seen.add(title)
-            out.append((title, link, when))
+            out.append((title, link, when, about))
         if out:
             return sorted(out, key=lambda x: x[2], reverse=True), None
     return [], problem

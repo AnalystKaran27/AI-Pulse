@@ -1,0 +1,17 @@
+name: Try the reader
+on:
+  push:
+    branches: [try-reader]
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 collector/trial.py @cf/google/gemma-4-26b-a4b-it @cf/zai-org/glm-4.7-flash @cf/openai/gpt-oss-20b
