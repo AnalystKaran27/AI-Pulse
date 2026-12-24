@@ -3,7 +3,7 @@
 Needs two secrets in the environment: CLOUDFLARE_API_TOKEN (to find the site) and SITE_PASSWORD.
 Neither is ever printed.
 """
-import hashlib, hmac, json, os, subprocess, sys, tempfile, urllib.error, urllib.request
+import hashlib, hmac, json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -23,6 +23,17 @@ def call(url, key, method="GET", body=None):
         return r.read()
 
 
+def patient(*args, tries=8, wait=5):
+    """A password change takes a moment to reach every Cloudflare server, so a refusal is retried."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            return call(*args)
+        except urllib.error.HTTPError as e:
+            if e.code not in (401, 403) or not left:
+                raise
+            time.sleep(wait)
+
+
 def site_address(token):
     api = "https://api.cloudflare.com/client/v4/accounts"
     accounts = json.loads(call(api, token))["result"]
@@ -36,14 +47,14 @@ def deliver(site, password):
     with tempfile.TemporaryDirectory() as d:
         old, new = Path(d) / "old.json", Path(d) / "new.json"
         try:
-            old.write_bytes(call(address, key))
+            old.write_bytes(patient(address, key))
         except urllib.error.HTTPError as e:
             if e.code != 404:  # 404: nothing delivered yet
                 raise
         done = subprocess.run([sys.executable, str(HERE / "collect.py"), "--out", str(new)] + (["--previous", str(old)] if old.exists() else []))
         if done.returncode:
             sys.exit(done.returncode)
-        call(address, key, "PUT", new.read_bytes())
+        patient(address, key, "PUT", new.read_bytes())
     print("Delivered.")
 
 
