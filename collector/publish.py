@@ -51,7 +51,8 @@ def deliver(site, password):
         except urllib.error.HTTPError as e:
             if e.code != 404:  # 404: nothing delivered yet
                 raise
-        done = subprocess.run([sys.executable, str(HERE / "collect.py"), "--out", str(new)] + (["--previous", str(old)] if old.exists() else []))
+        done = subprocess.run([sys.executable, str(HERE / "collect.py"), "--out", str(new)] + (["--previous", str(old)] if old.exists() else []),
+                              env={**os.environ, "READER_URL": site + "/think", "READER_KEY": key})
         if done.returncode:
             sys.exit(done.returncode)
         patient(address, key, "PUT", new.read_bytes())
