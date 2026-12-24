@@ -2,16 +2,17 @@
 
     python collector/collect.py [--previous https://example.github.io/ai-pulse/data/live.json]
 
-Only a headline, its link, its time and its outlet are ever kept. Never article text.
+Only a headline, its link, its time, its outlet and our own one or two line brief are ever kept. Never article
+text, and never the publisher's description, which is read once by reader.py and thrown away.
 Safety rules for links live in `safe_link`; nothing reaches the page without passing it.
 """
-import argparse, concurrent.futures, datetime as dt, email.utils, html, json, math, re, sys, time, urllib.error, urllib.request
+import argparse, concurrent.futures, datetime as dt, email.utils, html, json, math, os, re, sys, time, urllib.error, urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
-import community, rules
+import community, reader, rules
 
 ROOT = Path(__file__).parent
 OUT = ROOT.parent / "site" / "data" / "live.json"
@@ -88,7 +89,8 @@ def parse_feed(body):
         if not link.startswith("http"):
             a = re.search(r"<link[^>]*rel=[\"']alternate[\"'][^>]*href=[\"']([^\"']+)", b) or re.search(r"<link[^>]*href=[\"']([^\"']+)", b)
             link = html.unescape(a[1]) if a else _tag(b, "guid")
-        out.append((plain(_tag(b, "title")), link.strip(), parse_time(_tag(b, "pubDate", "published", "updated", "dc:date"))))
+        about = plain(re.sub(r"^\s*\]\]>", "", _tag(b, "description", "summary", "media:description")), 500)
+        out.append((plain(_tag(b, "title")), link.strip(), parse_time(_tag(b, "pubDate", "published", "updated", "dc:date")), about))
     return out
 
 
@@ -120,7 +122,7 @@ def safe_link(url, hosts):
 
 
 def read_source(src, now):
-    """Returns (items, problem). Items are (title, link, time), newest first."""
+    """Returns (items, problem). Items are (title, link, time, description), newest first."""
     problem = "gave an empty feed"
     for attempt in range(3):  # some feeds come back empty once and full a moment later
         if attempt:
@@ -133,7 +135,7 @@ def read_source(src, now):
             problem = "could not be reached" if isinstance(e, (urllib.error.URLError, TimeoutError, OSError)) else "could not be read"
             continue
         out, seen = [], set()
-        for title, link, when in raw:
+        for title, link, when, about in raw:
             link = clean_link(link)
             if not title or not when or title in seen or not safe_link(link, src["hosts"]):
                 continue
@@ -141,7 +143,7 @@ def read_source(src, now):
             if when > now:  # a time in the future is never shown
                 continue
             seen.add(title)
-            out.append((title, link, when))
+            out.append((title, link, when, about))
         if out:
             return sorted(out, key=lambda x: x[2], reverse=True), None
     return [], problem
@@ -176,7 +178,7 @@ def words(title):
 
 def group_stories(items, threshold=0.34, hours=72):
     """Groups headlines that share enough rare words. Conservative on purpose: a missed match is better than a wrong one."""
-    W = [words(i["h"]) for i in items]
+    W = [words(i.get("e") or i["h"]) for i in items]
     df = Counter(w for s in W for w in s)
     n = len(items) or 1
     idf = {w: math.log(1 + n / c) for w, c in df.items()}
@@ -205,18 +207,18 @@ def iso(d):
     return d.strftime("%Y-%m-%dT%H:%MZ")
 
 
-def build(sources, readings, previous, now):
+def build(sources, readings, previous, now, ask=None):
     cut = now - dt.timedelta(days=DAYS)
     before = defaultdict(list)
     known = {s["name"]: s for s in sources if s["status"] == "live"}
-    for w in previous.get("wire", []):
+    for w in previous.get("wire", []) + previous.get("left", []):
         s = known.get(w.get("o"))
         d = parse_time(w.get("t", ""))
         # Checked again on the way in, so an old mistake cannot survive a tightened rule.
         if s and d and cut < d <= now and safe_link(w.get("u", ""), s["hosts"]) and rules.about_ai(w["h"]):
-            before[w["o"]].append((w["h"], w["u"], d))
+            before[w["o"]].append((w["h"], w["u"], d, ""))
     past = {o["n"]: o for o in previous.get("outlets", [])}
-    wire, general, outlets, working = [], defaultdict(list), [], 0
+    wire, blurbs, outlets, working = [], {}, [], 0
     for s in sources:
         o = {"c": s["country"], "n": s["name"], "site": s["site"], "st": s["status"], "own": int(bool(s.get("first_hand"))), "note": s.get("note", "")}
         if s["status"] != "live":
@@ -224,11 +226,11 @@ def build(sources, readings, previous, now):
             continue
         items, problem = readings.get(s["name"], ([], "was not read"))
         merged, seen_u, seen_t = [], set(), set()
-        for title, link, when in items + before[s["name"]]:
+        for title, link, when, about in items + before[s["name"]]:
             if link in seen_u or title in seen_t:
                 continue
             seen_u.add(link), seen_t.add(title)
-            merged.append((title, link, when))
+            merged.append((title, link, when, about))
         ai = [x for x in merged if cut < x[2] and rules.about_ai(x[0])]
         newest = items[0][2] if items else parse_time((past.get(s["name"]) or {}).get("new") or "")
         o["score"], o["g"], o["parts"] = grade(s, newest, len(ai), now)
@@ -238,17 +240,18 @@ def build(sources, readings, previous, now):
         else:
             working += 1
         outlets.append(o)
-        for title, link, when in ai:
+        for title, link, when, about in ai:
+            blurbs[link] = about
             w = {"c": s["country"], "o": s["name"], "h": title, "u": link, "t": iso(when), "k": rules.topic(title)}
             if s.get("first_hand"):
                 w["own"] = 1
             if s.get("lang"):
                 w["l"] = s["lang"]
             wire.append(w)
-        if not s.get("first_hand") and not s.get("lang"):
-            other = [x for x in items if x[2] > cut and not rules.about_ai(x[0]) and not rules.GRIM.search(x[0]) and not rules.NOT_NEWS.search(x[0])][:4]
-            general[s["country"]] += [{"c": s["country"], "o": s["name"], "h": a, "u": b, "t": iso(c)} for a, b, c in other]
     wire.sort(key=lambda w: (w["t"], w["o"]), reverse=True)
+    wire, left, note = reader.sort_out(wire, blurbs, previous, ask, group_stories)
+    if note:
+        print("Reader:", note)
     groups = []
     for g in group_stories(wire):
         members = sorted((wire[k] for k in g), key=lambda w: w["t"])
@@ -258,7 +261,7 @@ def build(sources, readings, previous, now):
         groups.append(key)
     return {
         "at": iso(now), "wire": wire, "outlets": sorted(outlets, key=lambda o: -(o.get("score") or 0)),
-        "general": {c: sorted(a, key=lambda w: w["t"], reverse=True)[:8] for c, a in general.items()},
+        "left": left,
     }, working
 
 
@@ -283,15 +286,16 @@ def main():
             print("No earlier edition to carry forward:", type(e).__name__)
     sources = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     live = [s for s in sources if s["status"] == "live"]
+    reads = os.environ.get("READER_URL"), os.environ.get("READER_KEY")
     with concurrent.futures.ThreadPoolExecutor(24) as pool:
         talk = pool.submit(community.collect, fetch, previous.get("community"), now)
         readings = dict(zip((s["name"] for s in live), pool.map(lambda s: read_source(s, now), live)))
-        data, working = build(sources, readings, previous, now)
+        data, working = build(sources, readings, previous, now, reader.asker(*reads) if all(reads) else None)
         data["community"] = talk.result()
     for name, (_, problem) in readings.items():
         if problem:
             print(f"  {name} {problem}")
-    print(f"{working} of {len(live)} sources read, {len(data['wire'])} AI headlines, {len({w['g'] for w in data['wire'] if 'g' in w})} shared stories")
+    print(f"{working} of {len(live)} sources read, {len(data['wire'])} AI headlines shown, {len(data['left'])} left out, {len({w['g'] for w in data['wire'] if 'g' in w})} shared stories")
     if working < len(live) * 0.5 or len(data["wire"]) < 20:
         sys.exit("Too little came back to trust. Keeping the last good edition.")
     a.out.parent.mkdir(parents=True, exist_ok=True)

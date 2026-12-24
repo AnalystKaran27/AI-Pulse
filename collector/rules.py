@@ -9,13 +9,14 @@ ABOUT_AI = re.compile(
     r"|chatbots?|deepfakes?|LLMs?|machine learning|humanoids?|semiconductors?|data cent(?:er|re)s?|chipmakers?|AMD|TSMC|KI|K\.?I\.?-\w+|IA"
     r"|inteligência artificial|inteligencia artificial|Künstliche Intelligenz|centros de datos|Kimi|Copilot|Qwen|Hugging Face|superintelligence|AGI)\b"
 )
-# Offers, podcasts, round-ups and live blogs are not news.
+# Offers, podcasts, round-ups, columns and seasonal pieces are not news. This is the first barrier; reader.py is the second.
 NOT_NEWS = re.compile(
     r"heise-Angebot|podcast|Sonderheft|KI-Update|LLMs im Browser|deep dives|The Download:|Jahresrückblick|KI-Expertin|horoscope"
-    r"|\bdeals?: |% off\b|gift guide|sponsored|Morning Briefing|^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag):", re.I
+    r"|\bdeals?: |% off\b|gift guide|sponsored|Morning Briefing|^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag):"
+    r"|^(?:editorial|opinion|op-ed|column|comment|analysis|letters?|notes from [\w ]+|quiz|watch|video|in pictures|photos)\s*[:|]"
+    r"|year in review|^year of the|best of 20\d\d|most.read|am liebsten gelesen|retrospectiva|lo mejor de 20\d\d|es líder en consultas"
+    r"|season.s greetings|\bSanta\b|christmas (?:decor|tree|card|gift)|tech the halls|crossword|recipe|webinar|register now|save the date", re.I
 )
-# Left out of the "other news" lists, which are there for a sense of place.
-GRIM = re.compile(r"kill|murder|rape|dead|dies|death|sex|abuse|shoot|stab|bod(?:y|ies)|suicide|horoscope|lotto|muert|asesin|homic|tote|crash|matar|morre", re.I)
 
 # topic: (weight, words). The highest total wins; ties go to the topic listed first.
 TOPICS = {

@@ -12,20 +12,26 @@ Bluesky, Hugging Face, Hacker News ───────────────
   rules (`rules.py`), groups headlines that tell the same story, and grades each source. Starting
   from the last edition means a source that fails for a while keeps its recent headlines. If under
   half the sources answer, nothing is published and the last good edition stays.
+- **Reader.** `reader.py` shows each new headline once to an AI model, with the short description from the
+  publisher's feed, and asks: keep it or not, which topic, what does it say in English, and what is it
+  about? The description is then thrown away. An answer is refused if it contains a figure the publisher
+  did not give, copies a long run of the publisher's words, or is not translated. The model cannot drop
+  an organisation's own announcement or a story three outlets carry. Raise `VERSION` to have everything
+  read again.
 - **Community.** `community.py` visits forums at most every 14 minutes and keeps only titles, links
   and counts. Crude titles and unfiltered models are left out.
 - **Browser.** `app.js` looks for a new edition every minute. `live.js` counts Bluesky posts without
   keeping them, only while the chart is on screen.
 - **Front door.** `hosting/worker.js` checks the password before serving any file, and stays shut if
   none is set. `hosting/test.sh` tries to get past it. The collector delivers news with a separate key
-  worked out from the password, which opens nothing else.
+  worked out from the password, which opens only the news file and the reader.
 - **Locked down.** The page's security policy lets it run only its own code. TradingView's price
   panel sits in a separate frame that cannot touch the page.
 
 ## Written by hand
 
 `site/stories.js` holds the explained stories, storylines and comparisons, written December 24, 2026.
-New headlines appear by themselves, but explanations do not: no AI writes them. Each is dated, and a
+New headlines appear by themselves, with short briefs, but these longer explanations do not. Each is dated, and a
 new headline joins an explained story only within a week of it.
 
 ## Known limits
@@ -33,4 +39,6 @@ new headline joins an explained story only within a week of it.
 - Topic rules agree with hand labels about 9 times in 10 on the headlines they were tuned on, so
   expect somewhat less on new ones.
 - Times are the publishers' own. Feeds often carry a story several minutes after its stated time.
-- Headlines in other languages are shown as written, with a Translate link.
+- Briefs and translations come from a small AI model working from a headline and a sentence or two. They
+  can be wrong, and the app says so. Without a description there is no brief.
+- What counts as "not worth your time" is a judgement. The Left out page is there to check it.

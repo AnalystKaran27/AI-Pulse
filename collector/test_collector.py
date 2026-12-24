@@ -2,14 +2,14 @@ import datetime as dt, json, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import collect, community, rules
+import collect, community, reader, rules
 
 NOW = dt.datetime(2026, 12, 24, 5, 0, tzinfo=dt.timezone.utc)
 SRC = {"country": "CA", "name": "Example", "site": "example.com", "status": "live", "feed": "https://example.com/rss", "hosts": ["example.com"], "safe": 30, "trust": 25, "clear": 10}
 
 
 def feed(*items):
-    return ("<rss>" + "".join(f"<item><title>{t}</title><link>{u}</link><pubDate>{d}</pubDate></item>" for t, u, d in items) + "</rss>").encode()
+    return ("<rss>" + "".join(f"<item><title>{t}</title><description>About {t}</description><link>{u}</link><pubDate>{d}</pubDate></item>" for t, u, d in items) + "</rss>").encode()
 
 
 class Links(unittest.TestCase):
@@ -43,7 +43,7 @@ class Feeds(unittest.TestCase):
     def test_keeps_dated_safe_items_only(self):
         items = self.read(feed(("Good AI", "https://example.com/1", "Thu, 24 Dec 2026 04:00:00 GMT"), ("From the future", "https://example.com/2", "Fri, 25 Dec 2026 04:00:00 GMT"),
                                ("No date", "https://example.com/3", ""), ("Elsewhere", "https://evil.net/4", "Thu, 24 Dec 2026 03:00:00 GMT")))
-        self.assertEqual([i[0] for i in items], ["Good AI"])
+        self.assertEqual([(i[0], i[3]) for i in items], [("Good AI", "About Good AI")])
 
     def test_wrong_clock_is_corrected(self):
         items = self.read(feed(("A", "https://example.com/1", "Thu, 24 Dec 2026 12:00:00 GMT")), shift_hours=-9)
@@ -56,7 +56,7 @@ class Feeds(unittest.TestCase):
 class Building(unittest.TestCase):
     def test_a_failed_source_keeps_its_recent_headlines(self):
         when = NOW - dt.timedelta(hours=2)
-        first, n = collect.build([SRC], {"Example": ([("OpenAI ships a model", "https://example.com/1", when)], None)}, {}, NOW)
+        first, n = collect.build([SRC], {"Example": ([("OpenAI ships a model", "https://example.com/1", when, "")], None)}, {}, NOW)
         self.assertEqual(n, 1)
         second, n = collect.build([SRC], {"Example": ([], "answered 403")}, first, NOW + dt.timedelta(minutes=5))
         self.assertEqual((n, len(second["wire"])), (0, 1))
@@ -84,7 +84,68 @@ class Rules(unittest.TestCase):
     def test_only_ai_news(self):
         self.assertTrue(rules.about_ai("Anthropic opens an office"))
         self.assertFalse(rules.about_ai("The aid convoy said it was delayed"))
-        self.assertFalse(rules.about_ai("Podcast: AI and you"))
+        for h in ("Podcast: AI and you", "EDITORIAL: AI is complicating misinformation", "Season’s Greetings! With an Assist From A.I.", "When Santa becomes a chatbot",
+                  "YEAR OF THE FIRE HORSE: How AI scares defined 2026", "EL TIEMPO es líder en consultas de inteligencia artificial en Colombia"):
+            self.assertFalse(rules.about_ai(h), h)
+        for h in ("OpenAI opens an office in Toronto", "Nvidia shares fall after downgrade", "Senate comments on AI chip bill"):
+            self.assertTrue(rules.about_ai(h), h)
+
+
+class Reader(unittest.TestCase):
+    W = {"o": "Example", "h": "US-Parlament verschärft Exportverbot für KI-Chips", "u": "https://example.com/1", "l": "de"}
+    ABOUT = "Der Kongress stimmte mit 99 zu 0 Stimmen für das Gesetz."
+
+    def one(self, **r):
+        return reader.settle(self.W, self.ABOUT, {"n": 1, "v": "keep", "k": "policy", "e": "US Congress tightens export ban on AI chips", "b": "Congress voted 99 to 0 for the law.", **r})
+
+    def test_a_good_answer_is_used(self):
+        self.assertEqual(self.one(), {"v": "keep", "k": "policy", "e": "US Congress tightens export ban on AI chips", "b": "Congress voted 99 to 0 for the law."})
+
+    def test_invented_figures_are_thrown_away(self):
+        self.assertNotIn("b", self.one(b="Congress voted 98 to 2 for the law."))
+        self.assertIsNone(self.one(e="US Congress bans 40 AI chips"))
+
+    def test_untranslated_or_odd_answers_are_refused(self):
+        self.assertIsNone(self.one(e=self.W["h"]))
+        self.assertIsNone(self.one(k="sport"))
+        self.assertIsNone(self.one(v="yes"))
+
+    def test_the_publishers_words_are_not_copied(self):
+        about = "The company said on Monday that it would open a new office in the city next spring"
+        self.assertTrue(reader.copied("It said on Monday that it would open a new office in the city", about))
+        self.assertFalse(reader.copied("A new office will open in spring, the company says", about))
+
+    def test_markup_and_links_are_removed(self):
+        self.assertNotRegex(self.one(b="Law passed. <img src=x> https://evil.net/a")["b"], r"[<>]|https")
+
+    def test_reading_happens_once_and_sorting_out_is_remembered(self):
+        when, asked = NOW - dt.timedelta(hours=2), []
+        items = [("OpenAI ships a model", "https://example.com/1", when, "It is new."), ("AI hats are here", "https://example.com/2", when, "Hats.")]
+
+        def ask(messages):
+            asked.append(1)
+            return {"response": 'Sure: [{"n":1,"v":"keep","k":"models","e":"","b":"A new one is out."},{"n":2,"v":"light","k":"tools","e":"","b":""}]'}
+        first, _ = collect.build([SRC], {"Example": (items, None)}, {}, NOW, ask)
+        self.assertEqual(([w["b"] for w in first["wire"]], [w["v"] for w in first["left"]]), (["A new one is out."], ["light"]))
+        self.assertNotIn("It is new", json.dumps(first))
+        again, _ = collect.build([SRC], {"Example": (items, None)}, first, NOW + dt.timedelta(minutes=5), ask)
+        self.assertEqual((len(asked), again["wire"][0]["b"], len(again["left"])), (1, "A new one is out.", 1))
+
+    def test_the_model_cannot_drop_first_hand_or_widely_carried_news(self):
+        W = [{"o": "OpenAI", "own": 1, "v": "promo"}, {"o": "A", "v": "opinion"}, {"o": "B", "v": "keep"}, {"o": "C", "v": "light"}, {"o": "D", "v": "light"}, {"o": "OpenAI", "own": 1, "v": "howto"}]
+        reader.rescue(W, [[1, 2, 3]])
+        self.assertEqual([w["v"] for w in W], ["keep", "keep", "keep", "keep", "light", "howto"])
+
+    def test_quotes_survive_unless_they_wrap_everything(self):
+        self.assertEqual(reader.tidy('"I failed you": a letter', 99), '"I failed you": a letter')
+        self.assertEqual(reader.tidy('"All of it."', 99), "All of it.")
+
+    def test_news_still_flows_when_the_reader_is_down(self):
+        def ask(messages):
+            raise OSError
+        d, _ = collect.build([SRC], {"Example": ([("OpenAI ships a model", "https://example.com/1", NOW - dt.timedelta(hours=1), "")], None)}, {}, NOW, ask)
+        self.assertEqual((len(d["wire"]), d["left"]), (1, []))
+        self.assertNotIn("n", d["wire"][0])
 
 
 class Sources(unittest.TestCase):

@@ -1,7 +1,7 @@
 # Groundswell
 
 **AI news from around the world, live, in plain language.** A dark 3D globe shows where stories are
-breaking. Every headline opens at the publisher, and every source is graded.
+breaking. Every headline comes in English, with a short brief and a safe link to a graded source.
 
 ![The Groundswell overview, with a globe, headlines and countries](docs/groundswell.png)
 
@@ -9,14 +9,20 @@ breaking. Every headline opens at the publisher, and every source is graded.
 
 - **Reads 76 sources** in 35 countries about every five minutes: newspapers, broadcasters, AI
   companies, governments and independent testers.
-- **Surfaces what's new** since your last visit, played back on the globe in the order it happened.
+- **Surfaces what's new** since your last visit as a short briefing: the biggest stories one card at a
+  time, with the globe flying to each. It can read them aloud.
+- **Leaves out the noise**: promotion, opinion, round-ups and trivia. A "Left out" page shows what was
+  dropped and why.
+- **Translates and briefs** each headline in a line or two.
 - **Compares coverage** of the same story from different countries.
 - **Follows the community**: busy threads from the OpenAI, Hugging Face, Google and Nvidia forums,
   Hacker News, and the open models people are downloading, with a guide to which ones your computer
   can run.
 - **The swell**: a live chart of how much people are talking about each AI company this minute.
 
-It costs nothing to run. There is no tracking and no AI model behind it.
+It costs nothing to run and does not track anyone. An open AI model (Google's Gemma) sorts, translates
+and briefs the headlines within Cloudflare's free daily allowance. On the free plan it stops at that
+allowance and never bills. If it stops, the news carries on without briefs.
 
 ## Put it online, privately
 
@@ -44,7 +50,8 @@ A link reaches the page only if it is encrypted, sits on that publisher's own we
 disguised letters, hidden login or odd port. Tracking codes are removed. The rules are in
 [`collector/collect.py`](collector/collect.py) and are tested before every update.
 
-Only a headline, its link, its time and its outlet are kept, never the article.
+Only a headline, its link, its time, its outlet and a brief in our own words are kept, never the article
+or the publisher's description.
 
 ## Change the sources
 
