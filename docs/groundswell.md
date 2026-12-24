@@ -65,3 +65,19 @@ researchers and testers from being filtered out, but not a company's promotion o
 
 Opening a panel, the briefing, the search box, or a country or path on the globe adds a step to the browser's history,
 so every Back button undoes the last thing that was opened. A page opened from a link gets Home underneath it.
+
+## Catching up without the scheduled job
+
+GitHub starts scheduled jobs when it has room, which can be hours late. So the app does not wait for it:
+
+1. On opening, every five minutes while open, and on Check now, `site/fresh.js` asks the private site for each source
+   (`/feed?n=0` and so on). `hosting/feeds.js` reads that one feed from the fixed list and returns only headlines, links,
+   times and short descriptions.
+2. The browser applies the collector's own word rules. `collector/share.py` writes them to `site/rules.js`, and a test
+   fails if the two differ.
+3. New headlines appear at once. Then `/brief` has them read with the same instructions (`collector/prompt.txt`). The
+   answers are kept, so the collector does not spend the free allowance on them again.
+
+What a browser found is stored in that browser until a later edition includes it. Only signed-in visitors can use these
+addresses. After each release the job prints how many sources the site can read by itself.
+

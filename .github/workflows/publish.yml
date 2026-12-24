@@ -70,4 +70,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+          TRY_SOURCES: ${{ github.event_name != 'schedule' && 'yes' || '' }}
         run: python3 collector/publish.py

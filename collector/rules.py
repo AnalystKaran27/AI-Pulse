@@ -14,7 +14,7 @@ NOT_NEWS = re.compile(
     r"heise-Angebot|podcast|Sonderheft|KI-Update|LLMs im Browser|deep dives|The Download:|Jahresrückblick|KI-Expertin|horoscope"
     r"|\bdeals?: |% off\b|gift guide|sponsored|Morning Briefing|^(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag):"
     r"|^(?:editorial|opinion|op-ed|column|comment|analysis|letters?|notes from [\w ]+|quiz|watch|video|in pictures|photos)\s*[:|]"
-    r"|year in review|^year of the|best of 20\d\d|most.read|am liebsten gelesen|retrospectiva|lo mejor de 20\d\d|es líder en consultas"
+    r"|year in review|^year of the|best of 20\d\d|most.read|am liebsten gelesen|retrospectiva|lo mejor de 20\d\d|líder en consultas"
     r"|season.s greetings|\bSanta\b|christmas (?:decor|tree|card|gift)|tech the halls|crossword|recipe|webinar|register now|save the date", re.I
 )
 

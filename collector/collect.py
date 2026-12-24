@@ -254,7 +254,7 @@ def iso(d):
     return d.strftime("%Y-%m-%dT%H:%MZ")
 
 
-def build(sources, readings, previous, now, ask=None):
+def build(sources, readings, previous, now, ask=None, ready=None):
     cut = now - dt.timedelta(days=DAYS)
     before, soft = defaultdict(list), set()
     passed = {u: t for u, t in (previous.get("passed") or {}).items() if (parse_time(t) or cut) > cut}
@@ -307,7 +307,7 @@ def build(sources, readings, previous, now, ask=None):
     for w in wire:
         if w["o"] in firms:
             w["co"] = 1  # a company writing about itself
-    wire, left, note = reader.sort_out(wire, blurbs, previous, ask, group_stories)
+    wire, left, note = reader.sort_out(wire, blurbs, previous, ask, group_stories, ready)
     if note:
         print("Reader:", note)
     # A story found through its description, not its headline, is only shown once the reader has confirmed it.
@@ -363,7 +363,11 @@ def main():
         ask = reader.asker(*reads) if all(reads) else None
         talk = pool.submit(community.collect, fetch, previous.get("community"), now, ask)
         readings = dict(zip((s["name"] for s in live), pool.map(lambda s: read_source(s, now), live)))
-        data, working = build(sources, readings, previous, now, ask)
+        try:
+            ready = json.loads(Path(os.environ["READY"]).read_bytes())
+        except (KeyError, OSError, ValueError):
+            ready = {}
+        data, working = build(sources, readings, previous, now, ask, ready if isinstance(ready, dict) else {})
         data["community"] = talk.result()
     print("Digests:", digest.write(data, previous, ask, now))
     for name, (_, problem) in readings.items():

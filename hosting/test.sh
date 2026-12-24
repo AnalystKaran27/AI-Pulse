@@ -26,4 +26,13 @@ for f in / /app.js /globe.js /fonts/archivo-latin-wdth-normal.woff2; do t 200 "s
 t 401 "altered pass" -H "Cookie: ${C/=1/=2}" "$B/app.js"
 t 403 "a visitor cannot deliver news" -X PUT -H "Cookie: $C" -d '{"wire":[1]}' "$B/data/live.json"
 t 403 "a visitor cannot use the reader" -X POST -H "Cookie: $C" -d '{"messages":[]}' "$B/think"
+t 401 "stranger cannot read the sources" "$B/feed?n=0"
+t 401 "stranger cannot ask for briefs" -X POST -d '[]' "$B/brief"
+t 401 "stranger cannot see stored briefs" "$B/data/briefs.json"
+t 200 "signed in gets the source list" -H "Cookie: $C" "$B/feed"
+t 404 "only listed sources" -H "Cookie: $C" "$B/feed?n=https://example.com"
+t 404 "no source beyond the list" -H "Cookie: $C" "$B/feed?n=999"
+t 403 "briefs only from this site" -X POST -H "Cookie: $C" -H "Origin: https://example.com" -d '[]' "$B/brief"
+t 400 "briefs only for headlines" -X POST -H "Cookie: $C" -H "Origin: $B" -d '[{"h":"x","o":"BBC News","u":"https://example.com/","a":""}]' "$B/brief"
+t 405 "collector key replaces only the edition" -X PUT -H "Authorization: Bearer $K" -d '{"wire":[1]}' "$B/data/briefs.json"
 exit $bad

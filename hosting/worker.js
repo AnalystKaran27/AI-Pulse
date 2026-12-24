@@ -1,4 +1,6 @@
 import { door as page } from "./door.js";
+import { SOURCES, menu, readSource, safeLink } from "./feeds.js";
+import PROMPT from "../collector/prompt.txt";
 
 // The front door. Every request comes through here, and nothing is served without the password.
 // If no password has been set, the site stays shut.
@@ -24,6 +26,29 @@ async function signedIn(request, env) {
   return !!m && +m[1] > Date.now() && same(m[2], await sign(env, "visitor:" + m[1]));
 }
 const GUARD = { "X-Robots-Tag": "noindex, nofollow", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "strict-origin-when-cross-origin", "Strict-Transport-Security": "max-age=31536000" };
+// Late headlines, read by the same model with the same instructions as the collector uses. Only headlines from the
+// site's own sources are accepted, at most seven at a time, and answers are kept so nothing is read twice.
+async function brief(request, env) {
+  const url = new URL(request.url), list = await request.json().catch(() => null);
+  if (request.headers.get("Origin") !== url.origin) return text("Not allowed.", 403);
+  const good = Array.isArray(list) && list.length > 0 && list.length <= 7 && list.every(x => x && ["h", "o", "u", "a"].every(k => typeof x[k] === "string" && x[k].length <= 900) && SOURCES.some(s => s.name === x.o && safeLink(x.u, s.hosts)));
+  if (!good) return text("Not a question.", 400);
+  const known = (await env.NEWS.get("briefs", "json")) || {}, todo = list.filter(x => !known[x.u]);
+  if (todo.length) {
+    const LANG = { de: "German", es: "Spanish", pt: "Portuguese", sv: "Swedish" }, lang = x => LANG[SOURCES.find(s => s.name === x.o).lang];
+    const ask = todo.map((x, i) => `${i + 1}. Headline: ${x.h}\n   Outlet: ${x.o}${lang(x) ? ", in " + lang(x) : ""}\n   Description: ${x.a || "(none)"}`).join("\n");
+    let said;
+    try { said = await env.AI.run(MODELS[0], { messages: [{ role: "system", content: PROMPT }, { role: "user", content: ask }], chat_template_kwargs: { enable_thinking: false }, max_tokens: 3000, temperature: 0.2 }); }
+    catch { return text("The reader is resting.", 503); }
+    const words = said.choices?.[0]?.message?.content ?? (typeof said.response === "string" ? said.response : JSON.stringify(said.response ?? ""));
+    let rows = []; try { rows = JSON.parse(words.match(/\[\s*\{[^]*\}\s*\]/)?.[0] || "[]"); } catch {}
+    const now = Date.now();
+    for (const r of rows) if (todo[r?.n - 1]) known[todo[r.n - 1].u] = { v: r.v, k: r.k, e: r.e, b: r.b, m: r.m, p: r.p, i: r.i, at: now };
+    for (const u in known) if (now - known[u].at > 4 * 864e5) delete known[u];
+    if (rows.length) await env.NEWS.put("briefs", JSON.stringify(known));
+  }
+  return Response.json(Object.fromEntries(list.filter(x => known[x.u]).map(x => [x.u, known[x.u]])), { headers: { ...GUARD, "Cache-Control": "no-store" } });
+}
 const text = (body, status) => new Response(body, { status, headers: { ...GUARD, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
 
 const door = (wrong, status = 401) => new Response(page(wrong), { status, headers: { ...GUARD, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; font-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" } });
@@ -36,7 +61,7 @@ export default {
 
     // The news collector delivers and reads back the latest edition with its own key.
     const bearer = (request.headers.get("Authorization") || "").replace(/^Bearer /, "");
-    const collector = (pathname === "/data/live.json" || pathname === "/think") && bearer !== "" && (await same(bearer, await sign(env, "collector")));
+    const collector = ["/data/live.json", "/data/briefs.json", "/think", "/feed"].includes(pathname) && bearer !== "" && (await same(bearer, await sign(env, "collector")));
     if (pathname === "/think") {
       if (!collector || request.method !== "POST") return text("Not allowed.", 403);
       const ask = await request.json().catch(() => ({}));
@@ -45,7 +70,7 @@ export default {
       try { return Response.json(await env.AI.run(model, { ...extra, messages, max_tokens: 3000, temperature: 0.2 }), { headers: { "Cache-Control": "no-store" } }); }
       catch (e) { return text("The reader is not available: " + String(e.message || e).slice(0, 200), 503); }
     }
-    if (request.method === "PUT") {
+    if (request.method === "PUT" && pathname === "/data/live.json") {
       if (!collector) return text("Not allowed.", 403);
       const body = await request.text();
       if (body.length > MAX) return text("Too large.", 413);
@@ -59,9 +84,19 @@ export default {
       const until = Date.now() + DAYS * 864e5;
       return new Response(null, { status: 303, headers: { ...GUARD, Location: "/", "Cache-Control": "no-store", "Set-Cookie": `${COOKIE}=${until}.${await sign(env, "visitor:" + until)}; Path=/; Max-Age=${DAYS * 86400}; HttpOnly; Secure; SameSite=Lax` } });
     }
+    if (request.method === "POST" && pathname === "/brief") return (await signedIn(request, env)) ? brief(request, env) : text("Sign in first.", 401);
     if (request.method !== "GET" && request.method !== "HEAD") return text("Not allowed.", 405);
     if (!collector && !(await signedIn(request, env))) return pathname === "/" || pathname === "/enter" ? door(false) : text("Sign in first.", 401);
     if (pathname === "/enter") return Response.redirect(new URL("/", request.url), 303);
+    const keep = { headers: { ...GUARD, "Cache-Control": "private, no-store" } };
+    if (pathname === "/feed") {
+      const n = new URL(request.url).searchParams.get("n");
+      if (n === null) return Response.json(menu(), keep);
+      const source = /^\d{1,3}$/.test(n) && SOURCES[+n];
+      if (!source) return text("No such source.", 404);
+      try { return Response.json(await readSource(source), keep); } catch (e) { return text(String(e.message || "no answer").slice(0, 80), 502); }
+    }
+    if (pathname === "/data/briefs.json") return Response.json((await env.NEWS.get("briefs", "json")) || {}, keep);
     if (pathname === "/data/live.json") {
       const news = await env.NEWS.get("live.json", "stream");
       return news ? new Response(news, { headers: { ...GUARD, "Content-Type": "application/json", "Cache-Control": "private, no-store" } }) : text("No edition yet.", 404);

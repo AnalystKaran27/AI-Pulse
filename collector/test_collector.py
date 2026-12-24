@@ -2,7 +2,7 @@ import datetime as dt, json, sys, unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import collect, community, digest, reader, rules
+import collect, community, digest, reader, rules, share
 
 NOW = dt.datetime(2026, 12, 24, 5, 0, tzinfo=dt.timezone.utc)
 SRC = {"country": "CA", "name": "Example", "site": "example.com", "status": "live", "feed": "https://example.com/rss", "hosts": ["example.com"], "safe": 30, "trust": 25, "clear": 10}
@@ -136,6 +136,19 @@ class Reader(unittest.TestCase):
              {"o": "OpenAI", "own": 1, "co": 1, "v": "promo"}, {"o": "OpenAI", "own": 1, "co": 1, "v": "keep", "i": 1}, {"o": "OpenAI", "own": 1, "co": 1, "v": "keep", "i": 3}]
         reader.rescue(W, [[1, 2, 3]])
         self.assertEqual([w["v"] for w in W], ["keep", "keep", "keep", "keep", "light", "howto", "promo", "promo", "keep"])
+
+    def test_a_headline_the_site_already_read_is_not_read_twice(self):
+        items = {"Example": ([("AI firm launches new model", "https://example.com/1", NOW - dt.timedelta(hours=1), "It costs $5.")], None)}
+        row = lambda b: {"https://example.com/1": {"v": "keep", "k": "models", "e": "", "b": b, "m": "", "p": "US", "i": 3, "at": 1}}
+        def never(m):
+            raise AssertionError("asked again")
+        got, _ = collect.build([SRC], items, {}, NOW, never, row("A firm has a new model out."))
+        self.assertEqual((got["wire"][0]["b"], got["wire"][0]["r"]), ("A firm has a new model out.", reader.VERSION))
+        got, _ = collect.build([SRC], items, {}, NOW, None, row("It costs $900."))
+        self.assertNotIn("b", got["wire"][0])
+
+    def test_the_browser_uses_the_same_word_rules(self):
+        self.assertEqual(share.OUT.read_text("utf-8"), share.text(), "run: python collector/share.py")
 
     def test_quotes_survive_unless_they_wrap_everything(self):
         self.assertEqual(reader.tidy('"I failed you": a letter', 99), '"I failed you": a letter')
