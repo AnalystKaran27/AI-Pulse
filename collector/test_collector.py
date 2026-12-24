@@ -131,10 +131,11 @@ class Reader(unittest.TestCase):
         again, _ = collect.build([SRC], {"Example": (items, None)}, first, NOW + dt.timedelta(minutes=5), ask)
         self.assertEqual((len(asked), again["wire"][0]["b"], len(again["left"])), (1, "A new one is out.", 1))
 
-    def test_the_model_cannot_drop_first_hand_or_widely_carried_news(self):
-        W = [{"o": "OpenAI", "own": 1, "v": "promo"}, {"o": "A", "v": "opinion"}, {"o": "B", "v": "keep"}, {"o": "C", "v": "light"}, {"o": "D", "v": "light"}, {"o": "OpenAI", "own": 1, "v": "howto"}]
+    def test_public_bodies_and_widely_carried_news_stay_but_company_promotion_goes(self):
+        W = [{"o": "CISA", "own": 1, "v": "minor"}, {"o": "A", "v": "opinion"}, {"o": "B", "v": "keep"}, {"o": "C", "v": "light"}, {"o": "D", "v": "light"}, {"o": "OpenAI", "own": 1, "v": "howto"},
+             {"o": "OpenAI", "own": 1, "co": 1, "v": "promo"}, {"o": "OpenAI", "own": 1, "co": 1, "v": "keep", "i": 1}, {"o": "OpenAI", "own": 1, "co": 1, "v": "keep", "i": 3}]
         reader.rescue(W, [[1, 2, 3]])
-        self.assertEqual([w["v"] for w in W], ["keep", "keep", "keep", "keep", "light", "howto"])
+        self.assertEqual([w["v"] for w in W], ["keep", "keep", "keep", "keep", "light", "howto", "promo", "promo", "keep"])
 
     def test_quotes_survive_unless_they_wrap_everything(self):
         self.assertEqual(reader.tidy('"I failed you": a letter', 99), '"I failed you": a letter')
@@ -190,6 +191,18 @@ class AddingUp(unittest.TestCase):
         self.assertEqual(sorted(data["stories"]), ["a", "c"])
         self.assertEqual(sum(w.get("z", 0) for w in W), 1)
         self.assertEqual(len(collect.join(W, [[0, 1, 2, 3], [4, 5], [6, 7]])), 2)
+
+    def test_one_company_cannot_fill_the_picture(self):
+        data = {"wire": self.wire(14), "stories": {}}
+        for k, w in enumerate(data["wire"]):
+            w.update(h=f"OpenAI does thing {k}" if k < 8 else f"Someone does thing {k}", i=5 if k < 8 else 3, p="US" if k % 2 else "KE", k=["policy", "cyber", "money"][k % 3], t="2026-12-24T04:00Z")
+        seen = []
+        def ask(m):
+            seen.append(m[1]["content"])
+            return {"response": json.dumps({"lead": "Much is going on.", "points": [{"n": n, "t": "Something happened"} for n in range(1, 9)]})}
+        at = {w["u"]: w["h"] for w in data["wire"]}
+        pic = digest.picture(data, ask, NOW)
+        self.assertEqual(sum("OpenAI" in at[p["u"]] for p in pic["points"]), 2)
 
     def test_every_point_in_the_picture_leads_to_a_report(self):
         data = {"wire": self.wire(), "stories": {}}

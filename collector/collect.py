@@ -303,6 +303,10 @@ def build(sources, readings, previous, now, ask=None):
                 w["l"] = s["lang"]
             wire.append(w)
     wire.sort(key=lambda w: (w["t"], w["o"]), reverse=True)
+    firms = {s["name"] for s in sources if s.get("note", "").startswith("Speaks for itself")}
+    for w in wire:
+        if w["o"] in firms:
+            w["co"] = 1  # a company writing about itself
     wire, left, note = reader.sort_out(wire, blurbs, previous, ask, group_stories)
     if note:
         print("Reader:", note)

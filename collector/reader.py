@@ -165,9 +165,14 @@ KEPT = ("v", "k", "e", "b", "m", "p", "i", "r", "n", "j", "q", "z")
 
 
 def rescue(wire, groups):
-    """Two things outrank the model: an organisation's own announcement, and a story that three outlets chose to carry."""
-    for w in wire:
-        if w.get("own") and w.get("v") in ("promo", "minor", "opinion"):
+    """Two things outrank the model: a public body's or tester's own announcement, and a story that three outlets
+    chose to carry. A company writing about itself gets no such favour: its post must be news like anyone else's."""
+    shared = {k for g in groups if len({wire[k]["o"] for k in g}) > 1 for k in g}
+    for k, w in enumerate(wire):
+        if w.get("co"):
+            if w.get("v") == "keep" and w.get("i") == 1 and k not in shared and not w.get("j"):
+                w["v"] = "promo"
+        elif w.get("own") and w.get("v") in ("promo", "minor", "opinion"):
             w["v"] = "keep"
     for g in groups:
         if len({wire[k]["o"] for k in g}) >= 3:

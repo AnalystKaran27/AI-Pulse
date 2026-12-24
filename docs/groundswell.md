@@ -53,3 +53,15 @@ new headline joins an explained story only within a week of it.
 - Briefs and translations come from a small AI model working from a headline and a sentence or two. They
   can be wrong, and the app says so. Without a description there is no brief.
 - What counts as "not worth your time" is a judgement. The Left out page is there to check it.
+
+## Balance
+
+`spread()` (in `site/app.js` and `collector/digest.py`) takes the best stories in order, but only so many about one
+company, one topic or one country. It shapes the picture, the top stories, the headline bar and the briefing. The full
+list under Every headline is left alone. `rescue()` in `collector/reader.py` protects announcements by governments,
+researchers and testers from being filtered out, but not a company's promotion of itself.
+
+## Going back
+
+Opening a panel, the briefing, the search box, or a country or path on the globe adds a step to the browser's history,
+so every Back button undoes the last thing that was opened. A page opened from a link gets Home underneath it.

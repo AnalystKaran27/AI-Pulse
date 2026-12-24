@@ -13,6 +13,9 @@ breaking. Every headline comes in English, with a short brief and a safe link to
   companies, governments and independent testers.
 - **Surfaces what's new** since your last visit as a short briefing: the biggest stories one card at a
   time, with the globe flying to each. It can read them aloud.
+- **Listen** reads the news to you from any page, in a small player that keeps going while you look around.
+- **Balanced.** The front page limits how much any one company, topic or country can take up, and each story
+  shows where its outlets are based.
 - **Leaves out the noise**: promotion, opinion, round-ups and trivia. A "Left out" page shows what was
   dropped and why.
 - **Translates and briefs** each headline, says why it matters, and files it under the country it is
