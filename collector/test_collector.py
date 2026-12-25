@@ -262,6 +262,20 @@ class Sources(unittest.TestCase):
     def test_unfit_models_are_hidden(self):
         self.assertTrue(community.UNFIT.search("someone/Model-Uncensored-GGUF"))
 
+    def test_university_news_is_about_ai_and_worth_reading(self):
+        for t in ("AI sometimes gives credit where it’s not due", "Will your favorite band someday be AI?", "Should we talk to chatbots?"):
+            self.assertTrue(community.ON_AI.search(t) and not community.HOUSE.search(t), t)
+        for t in ("BAIR at NeurIPS 2026", "Meet the Researcher: A Name", "2027-28 Fellows Applications are Now Open!"):
+            self.assertTrue(community.HOUSE.search(t), t)
+        self.assertFalse(community.ON_AI.search("Harvard is now fossil fuel-neutral"))
+        self.assertFalse(community.ON_AI.search("She said the campaign was a success"))
+
+    def test_community_sources_are_encrypted_and_named_once(self):
+        links = [f[1] for f in community.FORUMS + community.FEEDS + community.UNIS]
+        self.assertTrue(all(u.startswith("https://") for u in links))
+        names = [f[0] for f in community.FORUMS + community.FEEDS + community.UNIS]
+        self.assertEqual(len(set(names)), len(names))
+
 
 if __name__ == "__main__":
     unittest.main()

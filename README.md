@@ -29,8 +29,9 @@ breaking. Every headline comes in English, with a short brief and a safe link to
   about, not only the one it was published in.
 - **Tells each story once**: reports of the same event are joined and summed up, with how the outlets
   differ and what is still unclear.
-- **Follows the community**: what people are talking about across five forums, Hacker News and
-  independent writers; recent posts by AI researchers and reporters; new research in plain words; and the
+- **Follows the community**: what people are talking about across eight forums, Hacker News and
+  independent writers; what eleven universities are publishing, from Harvard and MIT to Cambridge;
+  recent posts by AI researchers and reporters; new research in plain words; and the
   open models people are downloading, with a guide to which ones your computer can run.
 - **The swell**: a live chart of how much people are talking about each AI company this minute.
 

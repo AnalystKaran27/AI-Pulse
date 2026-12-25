@@ -27,7 +27,9 @@ Bluesky, Hugging Face, Hacker News ───────────────
   until the model confirms that it matters.
 - **Community.** `community.py` visits forums at most every 14 minutes and keeps only titles, links
   and counts. The model names the subjects several threads share, always with links to them, and puts
-  popular research papers into plain words. Crude titles and unfiltered models are left out.
+  popular research papers into plain words. University newsrooms and labs are read
+  once an hour, and only their headlines about AI are kept. A university that refuses automated visits
+  is left out. Crude titles and unfiltered models are left out.
 - **Browser.** `app.js` looks for a new edition every minute. `live.js` counts Bluesky posts without
   keeping them, only while the chart is on screen. It also fetches expert posts from Bluesky and related
   Hacker News threads when you open them, and stores neither.

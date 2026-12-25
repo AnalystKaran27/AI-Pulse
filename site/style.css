@@ -152,3 +152,27 @@ footer .fw{grid-template-columns:1fr 1fr}.fw .brand{grid-column:1/-1}.fs{height:
 .ocean{fill:#10204f;stroke:color-mix(in srgb,var(--ink) 40%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}#wm .land:not(.has_){fill:var(--land)}
 .sys button{background:#152a63}
 .sea{fill:#10204f;stroke:none}
+/* Drawings at the top of a page, the index, the way on, and columns that fill their row */
+.gist{text-wrap:balance}
+.big article:first-child .plate{height:210px;max-width:80%;margin-top:30px}
+.lead2c .plate{height:290px;margin-inline:auto;object-position:50% 50%}.lead2c article>.meta:not(.hd),.big.in3 .soft{margin-top:12px}
+.band .art.pic{display:block;max-width:300px}.art.pic .plate{height:170px;object-position:100% 50%}.art.own .plate{height:200px}
+.tph .trend{margin-inline-start:auto}.tph .plate{width:104px;height:84px;object-position:100% 100%}
+.jump [aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}.jump button{color:var(--soft)}
+.toc{position:static;justify-content:space-between;margin-top:34px;border-top:0}
+.srcs+section{margin-top:52px}.srcs>.soft{margin-top:14px}
+@media(min-width:1021px){.two>*{position:sticky;align-self:start}}
+.on_{display:grid;grid-template-columns:1fr 1fr;gap:0 64px;margin-top:72px;border-top:3px solid var(--ink)}.on_ a{display:block;padding:20px 0 6px}.on_ .nx{text-align:end}.on_ span{display:block;margin-bottom:6px;color:var(--soft);font-size:var(--s)}.on_ strong{color:var(--ink);font:500 26px/1.15 var(--serif);text-wrap:balance}.on_ a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.uni .thr,.thr2 .thr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px}
+.tile .t+.hd{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+@media(min-width:1241px){.tiles{grid-template-columns:repeat(12,minmax(0,1fr))}.tile{grid-column:span 3}.tile:nth-child(4n+1):last-child{grid-column:span 12}.tile:nth-child(4n+1):nth-last-child(2),.tile:nth-child(4n+2):last-child{grid-column:span 6}.tile:nth-child(4n+1):nth-last-child(3),.tile:nth-child(4n+2):nth-last-child(2),.tile:nth-child(4n+3):last-child{grid-column:span 4}}
+@media(min-width:761px) and (max-width:1240px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tile{grid-column:span 2}.tile:nth-child(3n+1):last-child{grid-column:span 6}.tile:nth-child(3n+1):nth-last-child(2),.tile:nth-child(3n+2):last-child{grid-column:span 3}}
+@media(min-width:1021px){.adds>:last-child:nth-child(odd),.debs>:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:1020px){.uni .thr,.thr2 .thr{grid-template-columns:repeat(2,minmax(0,1fr))}.toc{justify-content:flex-start}.lead2c .plate{height:200px}}
+@media(max-width:760px){.band:has(.plate){align-items:flex-start}.uni .thr,.thr2 .thr{grid-template-columns:minmax(0,1fr)}.big article:first-child .plate{height:130px;margin-top:20px}.lead2c .plate{height:150px}.art.pic.own{display:none}.band:has(.pic:not(.own)){flex-direction:row;justify-content:space-between;align-items:flex-end;gap:14px}.art.pic .plate{height:auto;width:92px;max-height:104px}.tph .trend{display:none}.tph .plate{width:74px;height:58px}.toc{margin-top:18px}.on_{gap:0 24px;margin-top:52px}.on_ strong{font-size:20px}.jump::after{content:"";flex:none;width:1px}}
+@media(min-width:1021px){.read{columns:2;column-gap:64px;max-width:none}.read h2{break-after:avoid}.read p,.read .kv{break-inside:avoid}.read h2:first-child{margin-top:0}}
+#page>article:has(>.band){padding-top:0}.big article:first-child>.meta:not(.hd){margin-top:12px}
+.axis div,.track{margin-inline-end:56px}.tile .hd{flex-wrap:wrap}
+@media(min-width:761px) and (max-width:1020px){.days button{padding-inline:12px 10px;gap:0 6px}.days b{font-size:18px}.days span:not(.stack){font-size:14px}}
+@media(min-width:761px) and (max-width:1020px){.sysw{grid-template-columns:minmax(0,1fr)}.sys{height:360px}.chips{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;min-height:44px;border-bottom:1px solid transparent;color:var(--soft)}.chips [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.far{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}}
+.far .hd{flex-wrap:wrap}

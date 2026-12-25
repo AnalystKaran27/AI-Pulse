@@ -1,4 +1,4 @@
-"""Where people who build and use AI talk: forums, model pages and independent experts.
+"""Where people who build, study and use AI talk: forums, model pages, university labs and independent experts.
 
 Only titles, links and counts are kept, never what someone wrote or who they are. The AI model reads the
 titles to say what people are talking about, and puts research papers into plain words.
@@ -19,6 +19,9 @@ FORUMS = [
     ("Nvidia developer forum", "https://forums.developer.nvidia.com", "People running AI on Nvidia hardware",
      r"\b(AI|LLMs?|NIM|Nemotron|DGX|Spark|inference|models?|vLLM|TensorRT|CUDA|agents?|NeMo|Jetson)\b"),
     ("PyTorch forum", "https://discuss.pytorch.org", "People building AI models from scratch", ""),
+    ("LangChain forum", "https://forum.langchain.com", "People building AI agents", ""),
+    ("Cursor and Grok forum", "https://forum.cursor.com", "People writing software with AI", ""),
+    ("fast.ai forum", "https://forums.fast.ai", "People learning AI through the free fast.ai course", ""),
 ]
 FEEDS = [
     ("LessWrong", "https://www.lesswrong.com/feed.xml?view=community-rss&karmaThreshold=30", ["lesswrong.com"], "AI safety researchers, long essays"),
@@ -29,7 +32,30 @@ FEEDS = [
     ("Interconnects", "https://www.interconnects.ai/feed", ["interconnects.ai"], "Nathan Lambert on open models"),
     ("Latent Space", "https://www.latent.space/feed", ["latent.space"], "Interviews with the people building AI"),
     ("Import AI", "https://importai.substack.com/feed", ["importai.substack.com"], "A weekly letter on AI research"),
+    ("One Useful Thing", "https://www.oneusefulthing.org/feed", ["oneusefulthing.org"], "Ethan Mollick of Wharton on using AI at work"),
+    ("AI as Normal Technology", "https://www.normaltech.ai/feed", ["normaltech.ai"], "Princeton researchers who test AI claims"),
+    ("Data Science Stack Exchange", "https://datascience.stackexchange.com/feeds", ["datascience.stackexchange.com"], "Practical questions, with voted answers"),
+    ("Hugging Face articles", "https://huggingface.co/blog/feed.xml", ["huggingface.co"], "Written by the people building open models"),
 ]
+# University newsrooms and labs with a public feed. name, address, allowed hosts, whether everything there is about AI.
+# Columbia, Brown, Dartmouth and Stanford refuse automated visits or have no working feed, so they are not here.
+UNIS = [
+    ("Harvard", "https://news.harvard.edu/gazette/feed/", ["harvard.edu"], 0),
+    ("Yale", "https://news.yale.edu/news-rss", ["yale.edu"], 0),
+    ("Princeton", "https://blog.citp.princeton.edu/feed/", ["princeton.edu"], 0),
+    ("Cornell", "https://news.cornell.edu/taxonomy/term/24043/feed", ["cornell.edu"], 0),
+    ("Penn, Wharton", "https://knowledge.wharton.upenn.edu/feed/", ["upenn.edu"], 0),
+    ("MIT", "https://news.mit.edu/topic/mitartificial-intelligence2-rss.xml", ["mit.edu"], 0),
+    ("Berkeley AI lab", "https://bair.berkeley.edu/blog/feed.xml", ["berkeley.edu"], 1),
+    ("Carnegie Mellon", "https://blog.ml.cmu.edu/feed/", ["cmu.edu"], 1),
+    ("Cambridge", "https://www.cam.ac.uk/news/feed", ["cam.ac.uk"], 0),
+    ("Oxford Internet Institute", "https://www.oii.ox.ac.uk/feed/", ["ox.ac.uk"], 0),
+    ("Georgetown", "https://cset.georgetown.edu/feed/", ["georgetown.edu"], 0),
+]
+UNIS_EVERY = 60  # minutes: newsrooms publish a few times a day
+ON_AI = re.compile(r"\b(?:A\.?I\.?|artificial intelligence|AI-\w+|LLMs?|language models?|machine learning|deep learning|neural networks?|chatbots?|ChatGPT|Claude|Gemini|OpenAI|Nvidia|generative)\b", re.I)
+# Conference line-ups and staff profiles are not something to read.
+HOUSE = re.compile(r"\bat (?:[A-Z]{3,}|[A-Z]\w*[A-Z]\w*) 20\d\d\b|^meet the|applications? (?:are )?(?:now )?open|\bfellows?\b.*\bopen\b", re.I)
 # Accounts run by the makers themselves. Copies made by others are marked as such on the page.
 LABS = {"openai": "OpenAI", "google": "Google", "meta-models": "Meta", "meta-llama": "Meta", "microsoft": "Microsoft", "nvidia": "Nvidia", "apple": "Apple",
         "mistralai": "Mistral", "deepseek-ai": "DeepSeek", "Qwen": "Alibaba (Qwen)", "moonshotai": "Moonshot (Kimi)", "zai-org": "Z.ai (GLM)", "MiniMaxAI": "MiniMax",
@@ -123,6 +149,18 @@ def collect(fetch, previous, now, ask=None):
         except Exception:
             return keep("experts", name)
 
+    def uni(f):
+        name, url, hosts, all_ai = f
+        try:
+            out = []
+            for title, link, at, _ in parse_feed(fetch(url)):
+                link, title = clean_link(link), plain(title or "", 160)
+                if at and now - dt.timedelta(days=60) < at <= now and title and safe_link(link, hosts) and (all_ai or ON_AI.search(title)) and not HOUSE.search(title) and not UNFIT.search(title):
+                    out.append({"h": title, "u": link, "t": at.strftime("%Y-%m-%dT%H:%MZ"), "w": name})
+            return sorted(out, key=lambda x: x["t"], reverse=True)[:4]
+        except Exception:
+            return [x for x in old.get("unis", []) if x["w"] == name]
+
     def papers():
         """What researchers voted for on Hugging Face in the last three days, each in plain words."""
         try:
@@ -194,6 +232,9 @@ def collect(fetch, previous, now, ask=None):
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         F, E = pool.map(forum, FORUMS), pool.map(feed, FEEDS)
+        seen = parse_time(old.get("unis_at", ""))
+        rest = seen and old.get("unis") and now - seen < dt.timedelta(minutes=UNIS_EVERY)
+        U = [old["unis"]] if rest else pool.map(uni, UNIS)
         P, S, H = pool.submit(papers), pool.submit(spaces), pool.submit(hacker)
         R = pool.map(released, LABS)
         try:
@@ -221,4 +262,5 @@ def collect(fetch, previous, now, ask=None):
             except Exception:
                 pass
         return {"at": now.strftime("%Y-%m-%dT%H:%MZ"), "forums": forums, "themes": said, "papers": P.result(), "spaces": S.result(), "experts": [e for e in E if e], "trending": trend,
+                "unis": sorted((x for a in U for x in a), key=lambda x: x["t"], reverse=True), "unis_at": old["unis_at"] if rest else now.strftime("%Y-%m-%dT%H:%MZ"),
                 "labs": labs[:24] or old.get("labs", []), "threads": talk or old.get("threads", [])}

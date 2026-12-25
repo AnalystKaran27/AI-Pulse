@@ -411,7 +411,13 @@ window.SOURCES=[
 ["Google AI forum","https://discuss.ai.google.dev/","Every 15 minutes","People building with Gemini"],
 ["Nvidia developer forum","https://forums.developer.nvidia.com/","Every 15 minutes","People building AI on Nvidia hardware"],
 ["LessWrong and Alignment Forum","https://www.alignmentforum.org/","Every 15 minutes","Where AI safety researchers publish first"],
-["Independent writers","https://simonwillison.net/","Every 15 minutes","Simon Willison, Interconnects, Latent Space and Import AI"],
+["Independent writers","https://simonwillison.net/","Every 15 minutes","Simon Willison, Interconnects, Latent Space, Import AI, One Useful Thing and AI as Normal Technology"],
+["University labs and newsrooms","#community","Every hour","Harvard, Yale, Princeton, Cornell, Penn, MIT, Berkeley, Carnegie Mellon, Cambridge, Oxford and Georgetown"],
+["PyTorch forum","https://discuss.pytorch.org/","Every 15 minutes","People building AI models from scratch"],
+["LangChain forum","https://forum.langchain.com/","Every 15 minutes","People building AI agents"],
+["Cursor and Grok forum","https://forum.cursor.com/","Every 15 minutes","People writing software with AI"],
+["fast.ai forum","https://forums.fast.ai/","Every 15 minutes","People learning AI through the free fast.ai course"],
+["AI and Data Science Stack Exchange","https://ai.stackexchange.com/","Every 15 minutes","Questions about AI, with voted answers"],
 ["Lobsters","https://lobste.rs/t/ai","Every 15 minutes","Programmers sharing links about AI"]];
 // One honest question per storyline, with a fair case for each side. Written for this app, not quoted from anyone.
 window.DEBATES={
