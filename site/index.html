@@ -1,36 +1,35 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Groundswell</title>
-<meta name="description" content="AI news from around the world, live on a 3D globe, with graded sources and safe links.">
+<meta name="description" content="AI news from around the world, on one live globe, with graded sources and safe links.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#10211c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://huggingface.co https://hn.algolia.com https://public.api.bsky.app wss://*.bsky.network; frame-src https://www.tradingview-widget.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
 <link rel="stylesheet" href="style.css"></head><body>
-<div id="boot" aria-hidden="true"><b>Groundswell</b><i></i></div>
+<div id="boot" aria-hidden="true"><b>Groundswell</b><svg viewBox="0 0 1600 480" preserveAspectRatio="xMidYMin slice"><g id="swell"><path d="M0 150.0C410.0 150.0 635.0 12.0 800 12.0S1190.0 150.0 1600 150.0" stroke-width="1.00"/><path d="M0 165.9C385.6 165.9 624.7 41.4 800 41.4S1214.4 165.9 1600 165.9" stroke-width="1.10"/><path d="M0 182.2C361.3 182.2 614.4 70.7 800 70.7S1238.8 182.2 1600 182.2" stroke-width="1.20"/><path d="M0 199.0C336.9 199.0 604.1 100.0 800 100.0S1263.1 199.0 1600 199.0" stroke-width="1.30"/><path d="M0 216.3C312.5 216.3 593.8 129.2 800 129.2S1287.5 216.3 1600 216.3" stroke-width="1.40"/><path d="M0 234.0C288.1 234.0 583.4 158.2 800 158.2S1311.9 234.0 1600 234.0" stroke-width="1.50"/><path d="M0 252.2C263.8 252.2 573.1 187.1 800 187.1S1336.3 252.2 1600 252.2" stroke-width="1.60"/><path d="M0 270.9C239.4 270.9 562.8 215.9 800 215.9S1360.6 270.9 1600 270.9" stroke-width="1.70"/><path d="M0 290.0C215.0 290.0 552.5 244.5 800 244.5S1385.0 290.0 1600 290.0" stroke-width="1.80"/><path d="M0 309.6C190.6 309.6 542.2 272.8 800 272.8S1409.4 309.6 1600 309.6" stroke-width="1.90"/><path d="M0 329.7C166.3 329.7 531.9 301.0 800 301.0S1433.8 329.7 1600 329.7" stroke-width="2.00"/><path d="M0 350.2C141.9 350.2 521.6 328.8 800 328.8S1458.1 350.2 1600 350.2" stroke-width="2.10"/><path d="M0 371.3C117.5 371.3 511.3 356.2 800 356.2S1482.5 371.3 1600 371.3" stroke-width="2.20"/><path d="M0 392.7C93.1 392.7 500.9 383.3 800 383.3S1506.9 392.7 1600 392.7" stroke-width="2.30"/><path d="M0 414.7C68.8 414.7 490.6 409.7 800 409.7S1531.3 414.7 1600 414.7" stroke-width="2.40"/><path d="M0 437.1C44.4 437.1 480.3 435.5 800 435.5S1555.6 437.1 1600 437.1" stroke-width="2.50"/><path d="M0 460.0C20.0 460.0 470.0 460.0 800 460.0S1580.0 460.0 1600 460.0" stroke-width="2.60"/></g></svg></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="cut" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.500H7" stroke="#efe9db" stroke-width="2.600"/></pattern><pattern id="cutl" width="2.400" height="2.400" patternUnits="userSpaceOnUse"><path d="M0 1.200H2.400" stroke="#efe9db" stroke-width=".9"/></pattern></defs></svg>
 <a class="skip" href="#main">Skip to content</a>
-<header class="glass"><button id="back"><svg class="chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Back</button><a class="logo" href="#today"><svg viewBox="0 0 34 26" aria-hidden="true"><path d="M1 24h32M6 24a11 11 0 0 1 22 0M11 24a6 6 0 0 1 12 0M1.500 19a16 16 0 0 1 31 0"/></svg>Groundswell</a>
-<nav id="nav" aria-label="Main"></nav>
-<button id="find" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="6"/><path d="m13 13 5 5"/></svg><span>Search</span><kbd>/</kbd></button><button id="help" aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 7h14M4 15h14"/></svg></button><button id="go">Surface what’s new</button></header>
-<div class="tape" id="tape"></div>
+<div id="mast"><div id="say" aria-live="off"></div><a class="logo" href="#today">Groundswell</a><div class="tools"><button id="go">What’s new</button><button id="find" aria-label="Search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.500" cy="8.500" r="6"/><path d="m13 13 5 5"/></svg><span>Search</span></button><button id="help" aria-label="Menu"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16"/></svg><span>Menu</span></button></div></div>
+<header><button id="back"><svg class="chev" viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Back</button><a class="logo small" href="#today" tabindex="-1" aria-hidden="true">Groundswell</a><nav id="nav" aria-label="Main"></nav></header>
 <main id="main" tabindex="-1">
 <section id="today"><h1 class="vh">AI news overview</h1>
-<div class="lens" id="lens" role="group" aria-label="Choose a topic"></div>
-<div class="stage"><canvas id="stars" aria-hidden="true"></canvas><section id="left" class="side" aria-label="Headlines"></section>
-<div id="mid"><div id="halo" aria-hidden="true"></div><div id="globe"></div><p id="say" aria-live="off"></p>
-<section id="card" hidden aria-label="Briefing" aria-live="polite"></section>
-<div id="call" hidden></div>
-<button id="ctry" class="btn" data-list="1" aria-pressed="false">Countries</button><div class="zoom"><button data-zoom=".75" aria-label="Zoom in">+</button><button data-zoom="1.33" aria-label="Zoom out">−</button></div>
-<div id="time" class="glass"><div class="tl"><button id="play"></button><p id="wlab"></p><div class="seg" id="quick" role="group" aria-label="Period"><button data-span="1">1 hour</button><button data-span="24">24 hours</button><button data-span="96">4 days</button></div></div>
+<div class="stage"><section id="left" aria-label="Lead story"></section>
+<div id="mid"><div id="globe"></div><section id="card" hidden aria-label="Briefing" aria-live="polite"></section><div id="call" hidden></div><div id="tipc" hidden></div>
+<div id="show" role="group" aria-label="What the globe shows"><button data-open="lens" aria-expanded="false" id="olens"></button><button data-open="time" aria-expanded="false" id="otime"></button><button id="ctry" data-list="1" aria-pressed="false">Countries</button><span class="zoom"><button data-zoom=".8" aria-label="Zoom out">−</button><button data-zoom="1.25" aria-label="Zoom in">+</button><button data-hold="1" id="hold"></button></span></div>
+<div class="drawer" id="lens" role="group" aria-label="Choose a topic" hidden></div>
+<div class="drawer" id="time" hidden><div class="tl"><button id="play"></button><p id="wlab"></p><div class="seg" id="quick" role="group" aria-label="Period"><button data-span="1">1 hour</button><button data-span="24">24 hours</button><button data-span="96">4 days</button></div></div>
 <div id="river"><div id="bars" aria-hidden="true"></div><div id="win" hidden><button id="ha" role="slider" aria-label="Start of the period" aria-valuemin="0" aria-valuemax="96"></button><button id="hb" role="slider" aria-label="End of the period" aria-valuemin="0" aria-valuemax="96"></button></div></div><div id="ticks" role="group" aria-label="Choose a day"></div></div></div>
-<section id="right" class="side glass" hidden aria-label="Countries"></section></div>
+<section id="right" aria-label="More stories"></section></div>
 <div class="wrap" id="below"></div></section>
 <div id="page" class="wrap" hidden></div></main>
-<div class="tape low" id="tape2"></div><button id="fresh" hidden></button>
-<footer><div class="fw"><p class="brand">Groundswell</p><div><h2>Read</h2><a href="#all">Every headline</a><a href="#world">World</a><a href="#topics">Topics</a><a href="#coverage">Coverage</a></div><div><h2>Go deeper</h2><a href="#explained">Explained in depth</a><a href="#storylines">Storylines</a><a href="#discussion">The arguments</a><a href="#community">Community</a></div><div><h2>Groundswell</h2><a href="#about">About</a><a href="#sources">Sources</a><a href="#privacy">Privacy</a><button data-tour="1">Take the tour</button></div></div><p class="soft">Headlines belong to their publishers. Summaries are written by AI and can contain mistakes.</p></footer>
+<div class="tape" id="tape"></div>
+<nav id="dock" aria-label="Main"></nav>
+<button id="fresh" hidden></button>
+<footer><svg class="fs" viewBox="0 6 1600 440" preserveAspectRatio="none" aria-hidden="true"><use href="#swell"/></svg><div class="fw"><p class="brand">Groundswell</p><div><h2>Read</h2><a href="#all">Every headline</a><a href="#world">World</a><a href="#topics">Topics</a><a href="#coverage">Coverage</a></div><div><h2>Go deeper</h2><a href="#explained">Explained in depth</a><a href="#storylines">Storylines</a><a href="#discussion">The arguments</a><a href="#community">Community</a></div><div><h2>About</h2><a href="#about">How it works</a><a href="#sources">Sources</a><a href="#privacy">Privacy</a><button data-tour="1">Take the tour</button></div></div><p class="soft">Headlines belong to their publishers. Summaries are written by AI and can contain mistakes.</p></footer>
 <dialog id="peek" aria-label="Headline"></dialog>
-<dialog id="menu" class="glass" aria-label="Menu"></dialog>
+<dialog id="menu" aria-label="Menu"></dialog>
 <dialog id="tour" aria-label="A short tour"></dialog>
-<dialog id="box" class="glass" aria-label="Search"><input id="q" type="search" placeholder="Try Canada, Nvidia, deepfake" aria-label="Search stories, countries, companies" autocomplete="off"><div id="hits"></div></dialog>
-<script src="stories.js"></script><script src="places.js"></script><script src="world.js"></script><script src="globe.js"></script><script src="rules.js"></script><script src="fresh.js"></script><script src="live.js"></script><script src="app.js"></script></body></html>
+<dialog id="box" aria-label="Search"><div class="sq"><input id="q" type="search" placeholder="Try Canada, Nvidia, deepfake" aria-label="Search stories, countries, companies" autocomplete="off"><button data-shutb="1">Close</button></div><div id="hits"></div></dialog>
+<script src="stories.js"></script><script src="places.js"></script><script src="world.js"></script><script src="engrave.js"></script><script src="rules.js"></script><script src="fresh.js"></script><script src="live.js"></script><script src="app.js"></script></body></html>

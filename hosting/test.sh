@@ -22,7 +22,7 @@ t 400 "broken edition refused" -X PUT -H "Authorization: Bearer $K" -d 'nonsense
 t 400 "reader refuses unknown models" -X POST -H "Authorization: Bearer $K" -d '{"model":"x","messages":[]}' "$B/think"
 t 403 "reader answers questions only" -H "Authorization: Bearer $K" "$B/think"
 C=$(curl -s -D - -o /dev/null -d "password=$PW" "$B/enter" | tr -d '\r' | sed -n 's/^set-cookie: \([^;]*\).*/\1/Ip')
-for f in / /app.js /globe.js /fonts/archivo-latin-wdth-normal.woff2; do t 200 "signed in gets $f" -H "Cookie: $C" "$B$f"; done
+for f in / /app.js /engrave.js /fonts/jost-latin-wght-normal.woff2; do t 200 "signed in gets $f" -H "Cookie: $C" "$B$f"; done
 t 401 "altered pass" -H "Cookie: ${C/=1/=2}" "$B/app.js"
 t 403 "a visitor cannot deliver news" -X PUT -H "Cookie: $C" -d '{"wire":[1]}' "$B/data/live.json"
 t 403 "a visitor cannot use the reader" -X POST -H "Cookie: $C" -d '{"messages":[]}' "$B/think"

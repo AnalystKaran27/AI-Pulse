@@ -1,6 +1,6 @@
 # Groundswell
 
-**AI news from around the world, live, in plain language.** A dark 3D globe shows where stories are
+**AI news from around the world, live, in plain language.** An engraved globe shows where stories are
 breaking. Every headline comes in English, with a short brief and a safe link to a graded source.
 
 ![The Groundswell overview, with a globe, headlines and countries](docs/groundswell.png)
