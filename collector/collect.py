@@ -372,6 +372,9 @@ def main():
             ready = {}
         data, working = build(sources, readings, previous, now, ask, ready if isinstance(ready, dict) else {})
         data["community"] = talk.result()
+    c = data["community"] or {}
+    named = {x["w"] for x in c.get("unis", [])}
+    print(f"Community: {len(c.get('forums', []))} of {len(community.FORUMS)} forums, {len(c.get('experts', []))} of {len(community.FEEDS)} writers, {len(named)} of {len(community.UNIS)} universities")
     print("Digests:", digest.write(data, previous, ask, now))
     for name, (_, problem) in readings.items():
         if problem:
