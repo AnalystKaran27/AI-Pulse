@@ -1,4 +1,4 @@
-# How Groundswell works
+# How Groundswell Daily works
 
 ```text
 publishers' feeds ─┐
