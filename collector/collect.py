@@ -33,10 +33,12 @@ class HttpsOnly(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(HttpsOnly)
 
 
-def fetch(url, timeout=15):
+def fetch(url, timeout=15, first_kb=0):
     if not url.startswith("https://"):
         raise ValueError("not encrypted")
     with _opener.open(urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "*/*"}), timeout=timeout) as r:
+        if first_kb:  # a very long feed, newest first: the top of it is enough
+            return r.read(first_kb * 1000)
         body = r.read(MAX_BYTES + 1)
         if len(body) > MAX_BYTES:
             raise ValueError("too large")
@@ -64,6 +66,7 @@ def plain(text, limit=300):
     text = re.sub(r"^\s*<!\[CDATA\[(.*?)\]\]>\s*$", r"\1", text, flags=re.S)
     text = html.unescape(html.unescape(re.sub(r"<[^>]+>", "", text)))
     text = " ".join(_HIDDEN.sub(" ", re.sub(r"<[^>]+>", "", text)).split())
+    text = re.sub(r"(?<![^\s(])\?([^\W_][^?]{0,80})\?(?![^\s,.;:)])", r'"\1"', text)  # some feeds write their quotation marks as ?
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
 
 
@@ -143,7 +146,7 @@ def read_source(src, now):
         if attempt:
             time.sleep(2)
         try:
-            raw = (parse_newsroom if src.get("day_only") else parse_feed)(fetch(src["feed"]))
+            raw = (parse_newsroom if src.get("day_only") else parse_feed)(fetch(src["feed"], first_kb=src.get("first_kb", 0)))
         except urllib.error.HTTPError as e:
             return [], f"answered {e.code}"
         except Exception as e:

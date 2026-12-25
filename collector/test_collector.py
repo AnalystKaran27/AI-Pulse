@@ -34,7 +34,7 @@ class Links(unittest.TestCase):
 
 class Feeds(unittest.TestCase):
     def read(self, body, **extra):
-        old, collect.fetch = collect.fetch, lambda url: body
+        old, collect.fetch = collect.fetch, lambda url, **k: body
         try:
             return collect.read_source({**SRC, **extra}, NOW)[0]
         finally:
@@ -44,6 +44,11 @@ class Feeds(unittest.TestCase):
         items = self.read(feed(("Good AI", "https://example.com/1", "Thu, 24 Dec 2026 04:00:00 GMT"), ("From the future", "https://example.com/2", "Fri, 25 Dec 2026 04:00:00 GMT"),
                                ("No date", "https://example.com/3", ""), ("Elsewhere", "https://evil.net/4", "Thu, 24 Dec 2026 03:00:00 GMT")))
         self.assertEqual([(i[0], i[3]) for i in items], [("Good AI", "About Good AI")])
+
+    def test_question_marks_used_as_quotation_marks(self):
+        self.assertEqual(collect.plain("Google researcher quits over ?AI Chernobyl? fears"), 'Google researcher quits over "AI Chernobyl" fears')
+        for h in ("Who pays? Could AI be part of it?", "Is it safe? Yes", "Why now?"):
+            self.assertEqual(collect.plain(h), h)
 
     def test_wrong_clock_is_corrected(self):
         items = self.read(feed(("A", "https://example.com/1", "Thu, 24 Dec 2026 12:00:00 GMT")), shift_hours=-9)

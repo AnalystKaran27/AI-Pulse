@@ -11,7 +11,7 @@ const unescape_ = t => t.replace(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|(\w{2,8}));/gi
 const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
 export function plain(t, limit = 300) {
   t = t.replace(/^\s*<!\[CDATA\[([^]*?)\]\]>\s*$/, "$1").replace(/<[^>]+>/g, "");
-  t = unescape_(unescape_(t)).replace(/<[^>]+>/g, "").replace(HIDDEN, " ").split(/\s+/).filter(Boolean).join(" ");
+  t = unescape_(unescape_(t)).replace(/<[^>]+>/g, "").replace(HIDDEN, " ").split(/\s+/).filter(Boolean).join(" ").replace(/(?<![^\s(])\?([\p{L}\p{N}][^?]{0,80})\?(?![^\s,.;:)])/gu, '"$1"');  // some feeds write their quotation marks as ?
   return t.length <= limit ? t : t.slice(0, limit - 1).trimEnd() + "…";
 }
 const tag = (b, ...names) => { for (const n of names) { const m = b.match(new RegExp(`<${n}(?:\\s[^>]*)?>([^]*?)</${n}>`)); if (m) return plain(m[1], 2000); } return ""; };
