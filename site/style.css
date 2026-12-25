@@ -176,3 +176,7 @@ footer .fw{grid-template-columns:1fr 1fr}.fw .brand{grid-column:1/-1}.fs{height:
 @media(min-width:761px) and (max-width:1020px){.days button{padding-inline:12px 10px;gap:0 6px}.days b{font-size:18px}.days span:not(.stack){font-size:14px}}
 @media(min-width:761px) and (max-width:1020px){.sysw{grid-template-columns:minmax(0,1fr)}.sys{height:360px}.chips{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}.chips button{flex:none;min-height:44px;border-bottom:1px solid transparent;color:var(--soft)}.chips [aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.far{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 32px}}
 .far .hd{flex-wrap:wrap}
+/* Each company and each subject keeps one colour, in its bubbles, its wave and its name */
+.sys button{border-color:var(--c);background:color-mix(in srgb,var(--c) 24%,var(--bg))}.sys button:hover,.sys .on{background:var(--c);color:var(--bg)}.sys .on{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}.sys h3{color:var(--c)}.cosi{border-top-color:color-mix(in srgb,var(--c) 70%,transparent)}.cosi .meta span:first-child{color:var(--c);font-weight:500}.cosm .chips [aria-pressed=true]{color:var(--c);border-color:var(--c)}
+.lanesk li a>span{display:flex;align-items:center;gap:11px}.lanesk li a>span::before{content:"";flex:none;width:18px;height:3px;background:var(--c)}
+.sun{width:42%}

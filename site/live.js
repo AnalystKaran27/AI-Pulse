@@ -4,13 +4,13 @@ window.LIVE=(()=>{
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LANES=[
  ['Any AI talk','#f5f3ee',/\b(?:A\.?I\.?|artificial intelligence|LLMs?|chatbots?|AGI|ChatGPT|OpenAI|Anthropic|DeepSeek|Mistral AI|Qwen|Hugging Face)\b/,'AI'],
- ['OpenAI','#f5f3ee',/\b(?:OpenAI|ChatGPT|GPT-?\d|Codex|Sam Altman)\b/i,'OpenAI'],
- ['Anthropic','#f5f3ee',/\b(?:Anthropic|Claude (?:Code|Opus|Sonnet|Haiku|Fable|AI|\d))\b|\bClaude\b(?=[^]*\bAI\b)/,'Anthropic'],
- ['Google','#f5f3ee',/\b(?:Gemini (?:\d|AI|Pro|Flash|app|CLI|Ultra|Neon)|Google(?:'s|’s)? AI|DeepMind|NotebookLM)\b/i,'Gemini AI'],
- ['Open models','#f5f3ee',/\b(?:open[- ]weights?|open[- ]source (?:AI|models?|LLMs?)|local (?:LLMs?|models?)|Hugging ?Face|Ollama|llama\.cpp|LM Studio|Qwen|DeepSeek|Mistral (?:AI|\d|Large|Nano|Small)|Kimi K|Nemotron|GLM-\d)\b/i,'open weights'],
- ['Microsoft and Copilot','#f5f3ee',/\bCopilot\b/,'Copilot AI'],
- ['xAI and Grok','#f5f3ee',/\b(?:Grok|xAI)\b/,'Grok'],
- ['Nvidia','#f5f3ee',/\bNvidia\b/i,'Nvidia']];
+ ['OpenAI','#7cc9c6',/\b(?:OpenAI|ChatGPT|GPT-?\d|Codex|Sam Altman)\b/i,'OpenAI'],
+ ['Anthropic','#e0a272',/\b(?:Anthropic|Claude (?:Code|Opus|Sonnet|Haiku|Fable|AI|\d))\b|\bClaude\b(?=[^]*\bAI\b)/,'Anthropic'],
+ ['Google','#8eb8ea',/\b(?:Gemini (?:\d|AI|Pro|Flash|app|CLI|Ultra|Neon)|Google(?:'s|’s)? AI|DeepMind|NotebookLM)\b/i,'Gemini AI'],
+ ['Open models','#b9a8ea',/\b(?:open[- ]weights?|open[- ]source (?:AI|models?|LLMs?)|local (?:LLMs?|models?)|Hugging ?Face|Ollama|llama\.cpp|LM Studio|Qwen|DeepSeek|Mistral (?:AI|\d|Large|Nano|Small)|Kimi K|Nemotron|GLM-\d)\b/i,'open weights'],
+ ['Microsoft and Copilot','#dda3cf',/\bCopilot\b/,'Copilot AI'],
+ ['xAI and Grok','#f0929b',/\b(?:Grok|xAI)\b/,'Grok'],
+ ['Nvidia','#9ccb80',/\bNvidia\b/i,'Nvidia']];
 const SERVERS=['jetstream2.us-east','jetstream1.us-east','jetstream2.us-west','jetstream1.us-west'],SPAN=9e4;
 let ws,on=false,tries=0,seen=0,newest=0,hits=LANES.map(()=>[]),timer,frame,box,started=0;
 function count(text,t){seen++;LANES.forEach((l,i)=>{if(l[2].test(text))hits[i].push(t)})}
@@ -28,8 +28,8 @@ function draw(){const c=box?.querySelector('canvas');if(!c)return;const w=c.clie
  LANES.forEach((l,i)=>{const near=i/(n-1),y0=top+gap*(i+.25),P=recent(i),high=i?gap*(1.7+near*.7):h*.27,wd=i?2300:1500,sea=calm?0:1.2+near*2,Y=[];
   for(let p=0;p<=w+3;p+=3){const t=now-(1-p/w)*SPAN;let v=0;for(const k of P){const z=(t-k)/wd;if(z>-3&&z<3)v+=Math.exp(-z*z)}const q=p/w*9;
    Y.push(y0-high*(1-Math.exp(-v*(i?.75:.42)))-sea*(Math.sin(q*1.3+now/2400+i*1.9)+.55*Math.sin(q*3.1-now/1700+i*2.7)))}
-  x.beginPath();x.moveTo(0,h);Y.forEach((y,j)=>x.lineTo(j*3,y));x.lineTo(w,h);x.closePath();x.fillStyle='#07080c';x.fill();
-  for(let m=0;m<6;m++){x.beginPath();Y.forEach((y,j)=>{const z=y+(y0+gap-y)*(m/6)**1.15;j?x.lineTo(j*3,z):x.moveTo(0,z)});x.strokeStyle='#f5f3ee';x.globalAlpha=m?.34-m*.045:.95;x.lineWidth=m?.8:1.5;x.stroke()}x.globalAlpha=1})}
+  x.beginPath();x.moveTo(0,h);Y.forEach((y,j)=>x.lineTo(j*3,y));x.lineTo(w,h);x.closePath();x.fillStyle='#07080c';x.fill();{const g=x.createLinearGradient(0,y0-high*.6,0,y0+gap);g.addColorStop(0,l[1]+'47');g.addColorStop(1,l[1]+'0a');x.fillStyle=g;x.fill()}
+  for(let m=0;m<6;m++){x.beginPath();Y.forEach((y,j)=>{const z=y+(y0+gap-y)*(m/6)**1.15;j?x.lineTo(j*3,z):x.moveTo(0,z)});x.strokeStyle=l[1];x.globalAlpha=m?.42-m*.055:1;x.lineWidth=m?.8:1.5;x.stroke()}x.globalAlpha=1})}
 let last=0;function loop(t){frame=requestAnimationFrame(loop);if(t-last<(calm?1000:40))return;last=t;draw();if(box){box.querySelectorAll('[data-lane]').forEach(e=>{const v=recent(+e.dataset.lane).filter(k=>k>Date.now()-6e4).length;if(e.textContent!==String(v))e.textContent=v});const s=box.querySelector('[data-seen]');if(s)s.textContent=started&&seen?`${seen.toLocaleString('en-CA')} posts checked since you opened this`:'Waiting for the first post'}}
 function run(v){on=v;cancelAnimationFrame(frame);clearTimeout(nap);if(v&&innerWidth<=760&&!want)nap=setTimeout(()=>{want=false;run(false)},6e4);if(v){connect();frame=requestAnimationFrame(loop)}else drop();state();const b=box?.querySelector('[data-swell]');if(b){b.textContent=v?'Pause':'Start';b.setAttribute('aria-pressed',v)}}
 // Starts by itself while in view. On phones it rests after a minute, because it uses about 2 MB a minute; a tap keeps it going.
