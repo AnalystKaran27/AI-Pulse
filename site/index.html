@@ -3,7 +3,7 @@
 <title>Groundswell</title>
 <meta name="description" content="AI news from around the world, live on a 3D globe, with graded sources and safe links.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#04060c">
+<meta name="theme-color" content="#0b0e14">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; connect-src 'self' https://huggingface.co https://hn.algolia.com https://public.api.bsky.app wss://*.bsky.network; frame-src https://www.tradingview-widget.com; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
@@ -16,14 +16,15 @@
 <div class="tape" id="tape"></div>
 <main id="main" tabindex="-1">
 <section id="today"><h1 class="vh">AI news overview</h1>
-<div class="stage"><canvas id="stars" aria-hidden="true"></canvas><section id="left" class="side glass" aria-label="Headlines"></section>
+<div class="lens" id="lens" role="group" aria-label="Choose a topic"></div>
+<div class="stage"><canvas id="stars" aria-hidden="true"></canvas><section id="left" class="side" aria-label="Headlines"></section>
 <div id="mid"><div id="halo" aria-hidden="true"></div><div id="globe"></div><p id="say" aria-live="off"></p>
 <section id="card" hidden aria-label="Briefing" aria-live="polite"></section>
-<div class="zoom"><button data-zoom=".75" aria-label="Zoom in">+</button><button data-zoom="1.33" aria-label="Zoom out">−</button></div>
+<div id="call" hidden></div>
+<button id="ctry" class="btn" data-list="1" aria-pressed="false">Countries</button><div class="zoom"><button data-zoom=".75" aria-label="Zoom in">+</button><button data-zoom="1.33" aria-label="Zoom out">−</button></div>
 <div id="time" class="glass"><div class="tl"><button id="play"></button><p id="wlab"></p><div class="seg" id="quick" role="group" aria-label="Period"><button data-span="1">1 hour</button><button data-span="24">24 hours</button><button data-span="96">4 days</button></div></div>
 <div id="river"><div id="bars" aria-hidden="true"></div><div id="win" hidden><button id="ha" role="slider" aria-label="Start of the period" aria-valuemin="0" aria-valuemax="96"></button><button id="hb" role="slider" aria-label="End of the period" aria-valuemin="0" aria-valuemax="96"></button></div></div><div id="ticks" role="group" aria-label="Choose a day"></div></div></div>
-<section id="right" class="side glass" aria-label="Countries"></section></div>
-<div class="lens" id="lens" role="group" aria-label="Choose a topic"></div>
+<section id="right" class="side glass" hidden aria-label="Countries"></section></div>
 <div class="wrap" id="below"></div></section>
 <div id="page" class="wrap" hidden></div></main>
 <div class="tape low" id="tape2"></div><button id="fresh" hidden></button>
