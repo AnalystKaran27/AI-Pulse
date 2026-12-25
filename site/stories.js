@@ -403,13 +403,13 @@ window.COMPANIES=[['openai','OpenAI','US'],['anthropic','Anthropic','US'],['goog
 window.MODELS=[['Qwen4-35B-A3B','Alibaba',2,'Yes, with a 24 GB graphics card','Apache 2.0, business use allowed','qwen4'],['Mistral 5 Nano (preview)','Mistral',1,'On one data-centre chip','Free, with limits for large companies','mistral-5'],['Mistral 5 Flash (preview)','Mistral',1,'Needs a whole server','Free, with limits for large companies','mistral-5'],['GPT-6.3 Astra','OpenAI',0,'No, online only','Paid plans','astra'],['Claude Opus 5.6','Anthropic',0,'No, online only','Paid plans','claude-56'],['Claude Sonnet 5.6','Anthropic',0,'No, online only','Free and paid plans','claude-56']];
 // Community and model sources: name, link, how often, what it adds
 window.SOURCES=[
-["Bluesky","https://docs.bsky.app/","Live","Counts public posts about AI as they are written"],
+["Bluesky","https://docs.bsky.app/","Live","Public posts about AI, live"],
 ["Hacker News","https://news.ycombinator.com/","Every minute","What engineers and founders are arguing about"],
 ["Hugging Face","https://huggingface.co/models","Every minute","Which open models are rising, and what people say on their pages"],
 ["OpenAI community","https://community.openai.com/","Every 15 minutes","Problems and ideas from people using ChatGPT"],
 ["Hugging Face forum","https://discuss.huggingface.co/","Every 15 minutes","People running and training open models"],
 ["Google AI forum","https://discuss.ai.google.dev/","Every 15 minutes","People building with Gemini"],
-["Nvidia developer forum","https://forums.developer.nvidia.com/","Every 15 minutes","AI threads only. Graphics-driver talk is filtered out"],
+["Nvidia developer forum","https://forums.developer.nvidia.com/","Every 15 minutes","People building AI on Nvidia hardware"],
 ["LessWrong and Alignment Forum","https://www.alignmentforum.org/","Every 15 minutes","Where AI safety researchers publish first"],
 ["Independent writers","https://simonwillison.net/","Every 15 minutes","Simon Willison, Interconnects, Latent Space and Import AI"],
 ["Lobsters","https://lobste.rs/t/ai","Every 15 minutes","Programmers sharing links about AI"]];

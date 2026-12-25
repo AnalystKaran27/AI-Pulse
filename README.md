@@ -15,6 +15,10 @@ breaking. Every headline comes in English, with a short brief and a safe link to
   time, with the globe flying to each. It plays by itself, or at your own pace.
 - **Catches up by itself.** Opening the app reads 85 of the 90 sources straight away and again every five minutes, so it is
   current even when the scheduled job is late. Check now does it on the spot.
+- **Dates every post** with the time its publisher gave it, in your own time zone. If a publisher gives
+  only a date, the date is all you see.
+- **Goes back in time**: drag a window across the last four days, stretch it, or tap a day.
+- **Has a world map** that lights up where the news is, zooms to a region and opens any country.
 - **Maps the conversation**: every subject is a sun, with the threads and posts about it in orbit.
 - **Shows you around** with a short tour on the first visit.
 - **Balanced.** The front page limits how much any one company, topic or country can take up, and each story
